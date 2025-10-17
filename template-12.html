@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Полное внутреннее отражение</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        nav {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .nav-button {
+            background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .nav-button.active {
+            background: linear-gradient(45deg, #ff6b6b 0%, #ffa500 100%);
+        }
+
+        .content-section {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            color: #333;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #4facfe;
+            padding-bottom: 10px;
+        }
+
+        .theory-content {
+            line-height: 1.8;
+            color: #444;
+        }
+
+        .formula {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 1.2rem;
+            border-left: 4px solid #4facfe;
+        }
+
+        .demo-container {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .angle-control {
+            margin: 20px 0;
+        }
+
+        .angle-slider {
+            width: 100%;
+            max-width: 400px;
+            margin: 10px 0;
+        }
+
+        .ray-diagram {
+            width: 100%;
+            max-width: 500px;
+            height: 300px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin: 20px auto;
+            background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 50%, #F0F8FF 50%, #F0F8FF 100%);
+        }
+
+        .quiz-question {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border-left: 4px solid #4facfe;
+        }
+
+        .quiz-options {
+            margin: 15px 0;
+        }
+
+        .quiz-option {
+            display: block;
+            margin: 10px 0;
+            padding: 10px 15px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quiz-option:hover {
+            border-color: #4facfe;
+            background: #f0f8ff;
+        }
+
+        .quiz-option.selected {
+            border-color: #4facfe;
+            background: #e3f2fd;
+        }
+
+        .quiz-option.correct {
+            border-color: #4caf50;
+            background: #e8f5e8;
+        }
+
+        .quiz-option.incorrect {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+
+        .problem {
+            background: #fff3e0;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border-left: 4px solid #ff9800;
+        }
+
+        .solution {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .show-solution-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .reflection-form {
+            background: #f3e5f5;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+
+        .reflection-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .btn {
+            background: #4facfe;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #3d8bfe;
+            transform: translateY(-2px);
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .nav-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .content-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Форма ввода имени -->
+        <div id="nameForm" class="content-section active" style="text-align: center;">
+            <!-- Переключатель языков для начальной страницы -->
+            <div style="position: absolute; top: 20px; right: 20px;">
+                <button onclick="toggleLanguage()" style="background: rgba(255, 255, 255, 0.9); border: 2px solid #4facfe; border-radius: 25px; padding: 10px 20px; cursor: pointer; font-weight: bold; color: #333; backdrop-filter: blur(10px); box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: all 0.3s ease;">
+                    <span id="langIconStart">🇰🇿</span> <span id="langTextStart">Қазақша</span>
+                </button>
+            </div>
+            
+            <h2 class="section-title" id="welcomeTitle" data-ru="👋 Добро пожаловать!" data-kz="👋 Қош келдіңіз!">👋 Добро пожаловать!</h2>
+            <div style="background: rgba(255, 255, 255, 0.95); padding: 40px; border-radius: 15px; max-width: 500px; margin: 0 auto;">
+                <p style="font-size: 1.2rem; margin-bottom: 20px;" id="namePrompt" data-ru="Введите ваше имя для персонализации обучения:" data-kz="Оқуды жекелендіру үшін атыңызды енгізіңіз:">Введите ваше имя для персонализации обучения:</p>
+                <input type="text" id="studentName" placeholder="Ваше имя" style="width: 100%; padding: 15px; border: 2px solid #ddd; border-radius: 8px; font-size: 1.1rem; margin-bottom: 20px;">
+                <button class="btn" onclick="startCourse()" style="font-size: 1.1rem; padding: 15px 30px;" id="startBtn" data-ru="Начать изучение" data-kz="Оқуды бастау">Начать изучение</button>
+                
+                <!-- QR код -->
+                <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 12px;">
+                    <h3 id="qrTitle" data-ru="📱 QR-код сайта" data-kz="📱 Сайттың QR-коды">📱 QR-код сайта</h3>
+                    <div id="qrcode" style="display: flex; justify-content: center; margin: 15px 0;"></div>
+                    <p style="font-size: 0.9rem; color: #666;" id="qrDescription" data-ru="Отсканируйте для быстрого доступа к сайту" data-kz="Сайтқа жылдам кіру үшін сканерлеңіз">Отсканируйте для быстрого доступа к сайту</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Переключатель языков -->
+        <div id="languageToggle" style="position: fixed; top: 20px; right: 20px; z-index: 1000; display: none;">
+            <button onclick="toggleLanguage()" style="background: rgba(255, 255, 255, 0.9); border: 2px solid #4facfe; border-radius: 25px; padding: 10px 20px; cursor: pointer; font-weight: bold; color: #333; backdrop-filter: blur(10px); box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: all 0.3s ease;">
+                <span id="langIcon">🇰🇿</span> <span id="langText">Қазақша</span>
+            </button>
+        </div>
+
+        <header id="mainHeader" style="display: none;">
+            <h1 id="mainTitle">🔬 Полное внутреннее отражение</h1>
+            <p class="subtitle" id="mainSubtitle">Интерактивный образовательный курс по оптике</p>
+            <p id="welcomeMessage" style="font-size: 1.1rem; margin-top: 10px;"></p>
+        </header>
+
+        <nav id="mainNav" style="display: none;">
+            <div class="nav-grid">
+                <button class="nav-button active" onclick="showSection('literacy')">
+                    <span class="nav-text" data-ru="🌍 Функциональная грамотность" data-kz="🌍 Функционалдық сауаттылық">🌍 Функциональная грамотность</span>
+                </button>
+                <button class="nav-button" onclick="showSection('theory')">
+                    <span class="nav-text" data-ru="📚 Теоретическая часть" data-kz="📚 Теориялық бөлім">📚 Теоретическая часть</span>
+                </button>
+                <button class="nav-button" onclick="showSection('demo')">
+                    <span class="nav-text" data-ru="🔬 Демонстрация" data-kz="🔬 Демонстрация">🔬 Демонстрация</span>
+                </button>
+                <button class="nav-button" onclick="showSection('test')">
+                    <span class="nav-text" data-ru="📝 Тест" data-kz="📝 Тест">📝 Тест</span>
+                </button>
+                <button class="nav-button" onclick="showSection('problems')">
+                    <span class="nav-text" data-ru="🧮 Задачи" data-kz="🧮 Есептер">🧮 Задачи</span>
+                </button>
+                <button class="nav-button" onclick="showSection('reflection')">
+                    <span class="nav-text" data-ru="💭 Рефлексия" data-kz="💭 Рефлексия">💭 Рефлексия</span>
+                </button>
+                <button class="nav-button" onclick="showSection('teacher')" style="background: linear-gradient(45deg, #9c27b0 0%, #673ab7 100%);">
+                    <span class="nav-text" data-ru="👨‍🏫 Для учителя" data-kz="👨‍🏫 Мұғалімге">👨‍🏫 Для учителя</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Функциональная грамотность -->
+        <div id="literacy" class="content-section active">
+            <h2 class="section-title" data-ru="🌍 Функциональная грамотность" data-kz="🌍 Функционалдық сауаттылық">🌍 Функциональная грамотность</h2>
+
+            <div class="theory-content">
+                <h3 data-ru="Полное внутреннее отражение в повседневной жизни" data-kz="Күнделікті өмірдегі толық ішкі шағылысу">Полное внутреннее отражение в повседневной жизни</h3>
+                <p style="font-size: 1.1rem; color: #555; margin-bottom: 30px;" data-ru="Давайте начнем с того, что вы видите каждый день! Физика окружает нас повсюду, и полное внутреннее отражение - не исключение." data-kz="Күн сайын көретін нәрселерден бастайық! Физика бізді қоршап тұр, ал толық ішкі шағылысу да ерекшелік емес.">Давайте начнем с того, что вы видите каждый день! Физика окружает нас повсюду, и полное внутреннее отражение - не исключение.</p>
+
+                <div class="problem">
+                    <h4 data-ru="🏊‍♂️ Почему в бассейне дно кажется ближе?" data-kz="🏊‍♂️ Бассейндегі түбі неге жақын көрінеді?">🏊‍♂️ Почему в бассейне дно кажется ближе?</h4>
+                    <div style="display: flex; align-items: center; gap: 20px; margin: 15px 0; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 300px;">
+                            <p data-ru="Когда вы смотрите на дно бассейна, оно кажется ближе из-за преломления света на границе вода-воздух. Это тот же физический принцип, что лежит в основе полного внутреннего отражения!" data-kz="Бассейн түбіне қарағанда, ол су-ауа шекарасындағы жарық сынуы салдарынан жақын көрінеді. Бұл толық ішкі шағылысудың негізіндегі физикалық принциптің өзі!">Когда вы смотрите на дно бассейна, оно кажется ближе из-за преломления света на границе вода-воздух. Это тот же физический принцип, что лежит в основе полного внутреннего отражения!</p>
+                            <p><strong data-ru="Практический совет:" data-kz="Практикалық кеңес:">Практический совет:</strong> <span data-ru="Никогда не прыгайте в незнакомый водоем - дно может быть гораздо глубже, чем кажется!" data-kz="Ешқашан белгісіз су қоймасына секірмеңіз - түбі көрінгеннен әлдеқайда терең болуы мүмкін!">Никогда не прыгайте в незнакомый водоем - дно может быть гораздо глубже, чем кажется!</span></p>
+                        </div>
+                        <div style="flex: 0 0 200px;">
+                            <svg width="200" height="150" viewBox="0 0 200 150" style="border: 2px solid #ddd; border-radius: 8px; background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 60%, #F0E68C 60%, #F0E68C 100%);">
+                                <text x="10" y="20" fill="#333" font-size="12">Воздух</text>
+                                <text x="10" y="110" fill="#333" font-size="12">Вода</text>
+                                <line x1="0" y1="90" x2="200" y2="90" stroke="#333" stroke-width="2"/>
+                                <line x1="50" y1="20" x2="100" y2="90" stroke="#ff4444" stroke-width="3" marker-end="url(#arrowhead)"/>
+                                <line x1="100" y1="90" x2="130" y2="130" stroke="#44ff44" stroke-width="3"/>
+                                <circle cx="120" cy="135" r="8" fill="#8B4513"/>
+                                <text x="125" y="140" fill="#333" font-size="10">дно</text>
+                                <defs>
+                                    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                        <polygon points="0 0, 10 3.5, 0 7" fill="#ff4444"/>
+                                    </marker>
+                                </defs>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="problem">
+                    <h4 data-ru="💎 Почему алмазы так сильно блестят?" data-kz="💎 Алмастар неге соншалықты жарқырайды?">💎 Почему алмазы так сильно блестят?</h4>
+                    <div style="display: flex; align-items: center; gap: 20px; margin: 15px 0; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 300px;">
+                            <p data-ru="Алмаз имеет очень высокий показатель преломления (2.42), что создает малый критический угол (24.4°). Это означает, что большинство световых лучей внутри алмаза испытывают полное внутреннее отражение!" data-kz="Алмастың сыну көрсеткіші өте жоғары (2.42), бұл кіші критикалық бұрыш (24.4°) тудырады. Бұл алмас ішіндегі жарық сәулелерінің көпшілігі толық ішкі шағылысуға ұшырайтынын білдіреді!">Алмаз имеет очень высокий показатель преломления (2.42), что создает малый критический угол (24.4°). Это означает, что большинство световых лучей внутри алмаза испытывают полное внутреннее отражение!</p>
+                            <p><strong data-ru="Интересный факт:" data-kz="Қызықты факт:">Интересный факт:</strong> <span data-ru="Искусственные алмазы могут блестеть даже сильнее природных благодаря идеальной огранке!" data-kz="Жасанды алмастар мінсіз кесу арқасында табиғи алмастардан да күштірек жарқырай алады!">Искусственные алмазы могут блестеть даже сильнее природных благодаря идеальной огранке!</span></p>
+                        </div>
+                        <div style="flex: 0 0 150px;">
+                            <svg width="150" height="150" viewBox="0 0 150 150" style="border: 2px solid #ddd; border-radius: 8px; background: radial-gradient(circle, #ffffff 0%, #f0f0f0 100%);">
+                                <polygon points="75,20 100,50 90,100 60,100 50,50" fill="none" stroke="#333" stroke-width="2"/>
+                                <line x1="30" y1="30" x2="75" y2="50" stroke="#FFD700" stroke-width="2"/>
+                                <line x1="75" y1="50" x2="60" y2="80" stroke="#FFD700" stroke-width="2"/>
+                                <line x1="60" y1="80" x2="90" y2="70" stroke="#FFD700" stroke-width="2"/>
+                                <line x1="90" y1="70" x2="120" y2="40" stroke="#FFD700" stroke-width="2"/>
+                                <circle cx="75" cy="60" r="3" fill="#FFD700"/>
+                                <text x="10" y="140" fill="#333" font-size="12">✨ Блеск алмаза</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="problem">
+                    <h4 data-ru="🌐 Как работает интернет в вашем доме?" data-kz="🌐 Үйіңіздегі интернет қалай жұмыс істейді?">🌐 Как работает интернет в вашем доме?</h4>
+                    <div style="display: flex; align-items: center; gap: 20px; margin: 15px 0; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 300px;">
+                            <p data-ru="Когда вы смотрите видео на YouTube или общаетесь в мессенджерах, информация передается по оптическим волокнам со скоростью света! Благодаря полному внутреннему отражению свет 'заперт' внутри тонкого волокна." data-kz="YouTube-та бейне көргенде немесе мессенджерлерде хабарласқанда, ақпарат оптикалық талшықтар арқылы жарық жылдамдығымен беріледі! Толық ішкі шағылысу арқасында жарық жіңішке талшық ішінде 'қамалып' қалады.">Когда вы смотрите видео на YouTube или общаетесь в мессенджерах, информация передается по оптическим волокнам со скоростью света! Благодаря полному внутреннему отражению свет "заперт" внутри тонкого волокна.</p>
+                            <p><strong data-ru="Удивительно:" data-kz="Таңғажайып:">Удивительно:</strong> <span data-ru="По одному оптоволоконному кабелю толщиной с человеческий волос можно передать тысячи телефонных разговоров одновременно!" data-kz="Адам шашының қалыңдығындай бір оптикалық кабель арқылы мыңдаған телефон сөйлесуін бір уақытта жіберуге болады!">По одному оптоволоконному кабелю толщиной с человеческий волос можно передать тысячи телефонных разговоров одновременно!</span></p>
+                        </div>
+                        <div style="flex: 0 0 200px;">
+                            <svg width="200" height="100" viewBox="0 0 200 100" style="border: 2px solid #ddd; border-radius: 8px; background: #f8f9fa;">
+                                <rect x="10" y="40" width="180" height="20" fill="#4169E1" rx="10"/>
+                                <rect x="15" y="45" width="170" height="10" fill="#87CEEB" rx="5"/>
+                                <line x1="20" y1="50" x2="40" y2="45" stroke="#FFD700" stroke-width="2"/>
+                                <line x1="40" y1="45" x2="60" y2="55" stroke="#FFD700" stroke-width="2"/>
+                                <line x1="60" y1="55" x2="80" y2="45" stroke="#FFD700" stroke-width="2"/>
+                                <line x1="80" y1="45" x2="100" y2="55" stroke="#FFD700" stroke-width="2"/>
+                                <line x1="100" y1="55" x2="120" y2="45" stroke="#FFD700" stroke-width="2"/>
+                                <line x1="120" y1="45" x2="140" y2="55" stroke="#FFD700" stroke-width="2"/>
+                                <line x1="140" y1="55" x2="160" y2="45" stroke="#FFD700" stroke-width="2"/>
+                                <line x1="160" y1="45" x2="180" y2="50" stroke="#FFD700" stroke-width="2"/>
+                                <text x="10" y="85" fill="#333" font-size="12">Оптоволокно</text>
+                                <text x="120" y="85" fill="#333" font-size="12">💻📱📺</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="problem">
+                    <h4 data-ru="🏊‍♂️ Почему пловцы видят 'зеркальную' поверхность?" data-kz="🏊‍♂️ Жүзушілер неге 'айналы' бетті көреді?">🏊‍♂️ Почему пловцы видят "зеркальную" поверхность?</h4>
+                    <div style="display: flex; align-items: center; gap: 20px; margin: 15px 0; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 300px;">
+                            <p data-ru="Когда пловец находится под водой и смотрит вверх под большим углом, поверхность воды становится как зеркало! Он видит отражение дна вместо того, что происходит над водой." data-kz="Жүзуші су астында болып, үлкен бұрыш астында жоғары қарағанда, су беті айналыдай болады! Ол су үстінде не болып жатқанының орнына түбінің шағылысуын көреді.">Когда пловец находится под водой и смотрит вверх под большим углом, поверхность воды становится как зеркало! Он видит отражение дна вместо того, что происходит над водой.</p>
+                            <p><strong data-ru="Попробуйте сами:" data-kz="Өздеріңіз сынап көріңіз:">Попробуйте сами:</strong> <span data-ru="В следующий раз в бассейне посмотрите на поверхность под разными углами!" data-kz="Келесі жолы бассейнде бетті әртүрлі бұрыштардан қараңыз!">В следующий раз в бассейне посмотрите на поверхность под разными углами!</span></p>
+                        </div>
+                        <div style="flex: 0 0 180px;">
+                            <svg width="180" height="120" viewBox="0 0 180 120" style="border: 2px solid #ddd; border-radius: 8px; background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 50%, #4682B4 50%, #4682B4 100%);">
+                                <line x1="0" y1="60" x2="180" y2="60" stroke="#333" stroke-width="2"/>
+                                <circle cx="50" cy="90" r="8" fill="#FFB6C1"/>
+                                <text x="35" y="105" fill="#333" font-size="10">пловец</text>
+                                <line x1="50" y1="82" x2="120" y2="40" stroke="#ff4444" stroke-width="2"/>
+                                <line x1="120" y1="40" x2="120" y2="60" stroke="#44ff44" stroke-width="1" stroke-dasharray="2,2"/>
+                                <text x="125" y="50" fill="#333" font-size="10">зеркало!</text>
+                                <circle cx="30" cy="110" r="3" fill="#8B4513"/>
+                                <circle cx="70" cy="105" r="3" fill="#8B4513"/>
+                                <text x="10" y="15" fill="#333" font-size="10">Воздух</text>
+                                <text x="10" y="80" fill="#fff" font-size="10">Вода</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="problem">
+                    <h4 data-ru="🔬 Как врачи заглядывают внутрь нашего тела?" data-kz="🔬 Дәрігерлер біздің дене ішіне қалай қарайды?">🔬 Как врачи заглядывают внутрь нашего тела?</h4>
+                    <div style="display: flex; align-items: center; gap: 20px; margin: 15px 0; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 300px;">
+                            <p data-ru="Эндоскопы - это медицинские приборы с тонкими оптоволоконными кабелями. Врачи могут исследовать желудок, кишечник и другие органы, не делая больших разрезов!" data-kz="Эндоскоптар - бұл жіңішке оптикалық талшықты кабельдері бар медициналық құралдар. Дәрігерлер үлкен кесу жасамай-ақ асқазан, ішек және басқа мүшелерді зерттей алады!">Эндоскопы - это медицинские приборы с тонкими оптоволоконными кабелями. Врачи могут исследовать желудок, кишечник и другие органы, не делая больших разрезов!</p>
+                            <p><strong data-ru="Медицинское чудо:" data-kz="Медициналық ғажайып:">Медицинское чудо:</strong> <span data-ru="Современные эндоскопы тоньше карандаша, но передают изображение высокого качества!" data-kz="Заманауи эндоскоптар қарындаштан жіңішке, бірақ жоғары сапалы кескін береді!">Современные эндоскопы тоньше карандаша, но передают изображение высокого качества!</span></p>
+                        </div>
+                        <div style="flex: 0 0 150px;">
+                            <svg width="150" height="120" viewBox="0 0 150 120" style="border: 2px solid #ddd; border-radius: 8px; background: #f0f8ff;">
+                                <rect x="20" y="20" width="110" height="80" fill="#FFE4E1" stroke="#333" stroke-width="1" rx="10"/>
+                                <circle cx="75" cy="60" r="15" fill="#FF69B4"/>
+                                <line x1="10" y1="60" x2="60" y2="60" stroke="#333" stroke-width="3"/>
+                                <circle cx="15" cy="60" r="3" fill="#333"/>
+                                <line x1="60" y1="60" x2="75" y2="45" stroke="#FFD700" stroke-width="2"/>
+                                <text x="10" y="110" fill="#333" font-size="10">🏥 Эндоскоп</text>
+                                <text x="80" y="50" fill="#333" font-size="8">орган</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="problem">
+                    <h4>🚗 Ыстық күні жол неге "дымқыл" көрінеді?</h4>
+                    <div style="display: flex; align-items: center; gap: 20px; margin: 15px 0; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 300px;">
+                            <p>Жолдағы мираж - бұл да толық ішкі шағылысу! Асфальт жанындағы ыстық ауа тығыздығы аз, және аспаннан келген жарық шағылып, су иллюзиясын тудырады.</p>
+                            <p><strong>Қауіпсіздік:</strong> Жүргізушілер миражды нақты балшықпен шатастырмау үшін бұл эффект туралы білуі керек!</p>
+                        </div>
+                        <div style="flex: 0 0 200px;">
+                            <svg width="200" height="100" viewBox="0 0 200 100" style="border: 2px solid #ddd; border-radius: 8px; background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 70%, #696969 70%, #696969 100%);">
+                                <rect x="0" y="70" width="200" height="30" fill="#2F4F4F"/>
+                                <ellipse cx="100" cy="85" rx="60" ry="8" fill="#87CEEB" opacity="0.7"/>
+                                <line x1="50" y1="20" x2="90" y2="70" stroke="#FFD700" stroke-width="2"/>
+                                <line x1="90" y1="70" x2="110" y2="85" stroke="#FFD700" stroke-width="2"/>
+                                <text x="10" y="15" fill="#333" font-size="10">☀️ Небо</text>
+                                <text x="110" y="90" fill="#fff" font-size="10">"вода"</text>
+                                <rect x="160" y="50" width="25" height="15" fill="#FF4500" rx="3"/>
+                                <rect x="165" y="45" width="15" height="5" fill="#333"/>
+                                <text x="150" y="40" fill="#333" font-size="8">🚗</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 40px;" data-ru="🌱 Экологический аспект" data-kz="🌱 Экологиялық аспект">🌱 Экологиялық аспект</h3>
+                <div style="background: #e8f5e8; padding: 20px; border-radius: 12px; border-left: 4px solid #4caf50;">
+                    <p><strong data-ru="Зеленые технологии:" data-kz="Жасыл технологиялар:">Жасыл технологиялар:</strong> <span data-ru="Оптоволоконные сети потребляют в 10 раз меньше энергии, чем медные кабели! Это помогает снизить выбросы CO₂ и сохранить планету для будущих поколений." data-kz="Оптикалық талшықты желілер мыс кабельдерден 10 есе аз энергия тұтынады! Бұл CO₂ шығарындыларын азайтуға және планетаны болашақ ұрпақтар үшін сақтауға көмектеседі.">Оптикалық талшықты желілер мыс кабельдерден 10 есе аз энергия тұтынады! Бұл CO₂ шығарындыларын азайтуға және планетаны болашақ ұрпақтар үшін сақтауға көмектеседі.</span></p>
+                    <p><strong data-ru="Интересный факт:" data-kz="Қызықты факт:">Қызықты факт:</strong> <span data-ru="Один оптический кабель может заменить тысячи медных проводов, экономя металл и энергию." data-kz="Бір оптикалық кабель мыңдаған мыс сымдарды алмастыра алады, металл мен энергияны үнемдейді.">Бір оптикалық кабель мыңдаған мыс сымдарды алмастыра алады, металл мен энергияны үнемдейді.</span></p>
+                </div>
+
+                <h3 style="margin-top: 30px;" data-ru="🎯 Почему важно это знать?" data-kz="🎯 Мұны неге білу маңызды?">🎯 Мұны неге білу маңызды?</h3>
+                <div style="background: #fff3e0; padding: 20px; border-radius: 12px; border-left: 4px solid #ff9800;">
+                    <ul style="margin: 0; padding-left: 20px;">
+                        <li><strong data-ru="Безопасность:" data-kz="Қауіпсіздік:">Қауіпсіздік:</strong> <span data-ru="Понимание оптических иллюзий помогает безопасному плаванию и вождению" data-kz="Оптикалық иллюзияларды түсіну қауіпсіз жүзуге және көлік жүргізуге көмектеседі">Оптикалық иллюзияларды түсіну қауіпсіз жүзуге және көлік жүргізуге көмектеседі</span></li>
+                        <li><strong data-ru="Технологии:" data-kz="Технологиялар:">Технологиялар:</strong> <span data-ru="Знание принципов оптики помогает понимать работу современных устройств" data-kz="Оптика принциптерін білу заманауи құрылғылардың жұмысын түсінуге көмектеседі">Оптика принциптерін білу заманауи құрылғылардың жұмысын түсінуге көмектеседі</span></li>
+                        <li><strong data-ru="Медицина:" data-kz="Медицина:">Медицина:</strong> <span data-ru="Оптические технологии спасают жизни в диагностике и хирургии" data-kz="Оптикалық технологиялар диагностика мен хирургияда өмір сақтайды">Оптикалық технологиялар диагностика мен хирургияда өмір сақтайды</span></li>
+                        <li><strong data-ru="Экология:" data-kz="Экология:">Экология:</strong> <span data-ru="Оптоволокно - это 'зеленая' технология будущего" data-kz="Оптикалық талшық - бұл болашақтың 'жасыл' технологиясы">Оптикалық талшық - бұл болашақтың "жасыл" технологиясы</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Теориялық бөлім -->
+        <div id="theory" class="content-section">
+            <h2 class="section-title" data-ru="📚 Теоретическая часть" data-kz="📚 Теориялық бөлім">📚 Теориялық бөлім</h2>
+            
+            <div class="theory-content">
+                <h3 data-ru="Что такое полное внутреннее отражение?" data-kz="Толық ішкі шағылысу дегеніміз не?">Толық ішкі шағылысу дегеніміз не?</h3>
+                <p data-ru="Полное внутреннее отражение — это явление, при котором световой луч из оптически плотной среды при падении на границу двух сред полностью отражается обратно в ту же среду." data-kz="Толық ішкі шағылысу — бұл оптикалық тығыз ортадан жарық сәулесі екі орта шекарасына түскенде, толығымен сол ортаға қайта шағылатын құбылыс.">Толық ішкі шағылысу — бұл оптикалық тығыз ортадан жарық сәулесі екі орта шекарасына түскенде, толығымен сол ортаға қайта шағылатын құбылыс.</p>
+
+                <h3 data-ru="Условия возникновения" data-kz="Пайда болу шарттары">Пайда болу шарттары</h3>
+                <p data-ru="Для возникновения полного внутреннего отражения необходимы два условия:" data-kz="Толық ішкі шағылысудың пайда болуы үшін екі шарт қажет:">Толық ішкі шағылысудың пайда болуы үшін екі шарт қажет:</p>
+                <ul>
+                    <li data-ru="Свет должен распространяться из оптически плотной среды в менее плотную" data-kz="Жарық оптикалық тығыз ортадан сиретке таралуы керек">Жарық оптикалық тығыз ортадан сиретке таралуы керек</li>
+                    <li data-ru="Угол падения должен быть больше критического угла" data-kz="Түсу бұрышы критикалық бұрыштан үлкен болуы керек">Түсу бұрышы критикалық бұрыштан үлкен болуы керек</li>
+                </ul>
+
+                <h3 data-ru="Критический угол" data-kz="Критикалық бұрыш">Критикалық бұрыш</h3>
+                <p data-ru="Критический угол — это угол падения, при котором угол преломления составляет 90°." data-kz="Критикалық бұрыш — бұл сыну бұрышы 90° болатын түсу бұрышы.">Критикалық бұрыш — бұл сыну бұрышы 90° болатын түсу бұрышы.</p>
+                
+                <div class="formula">
+                    sin θ<sub>кр</sub> = n₂/n₁
+                </div>
+                
+                <p data-ru="где n₁ — показатель преломления первой среды, n₂ — показатель преломления второй среды." data-kz="мұндағы n₁ — бірінші орта сыну көрсеткіші, n₂ — екінші орта сыну көрсеткіші.">мұндағы n₁ — бірінші орта сыну көрсеткіші, n₂ — екінші орта сыну көрсеткіші.</p>
+
+                <h3 data-ru="Применение в технике" data-kz="Техникада қолданылуы">Техникада қолданылуы</h3>
+                <ul>
+                    <li><strong data-ru="Оптическое волокно" data-kz="Оптикалық талшық">Оптикалық талшық</strong> — <span data-ru="передача информации через световоды" data-kz="жарық өткізгіштер арқылы ақпарат беру">жарық өткізгіштер арқылы ақпарат беру</span></li>
+                    <li><strong data-ru="Призмы" data-kz="Призмалар">Призмалар</strong> — <span data-ru="в оптических приборах" data-kz="оптикалық приборларда">оптикалық приборларда</span></li>
+                    <li><strong data-ru="Алмазы" data-kz="Алмастар">Алмастар</strong> — <span data-ru="создание блеска благодаря полному внутреннему отражению" data-kz="толық ішкі шағылысу арқасында жарқырау тудыру">толық ішкі шағылысу арқасында жарқырау тудыру</span></li>
+                    <li><strong data-ru="Перископы" data-kz="Перископтар">Перископтар</strong> — <span data-ru="в подводных лодках" data-kz="су асты кемелерінде">су асты кемелерінде</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Демонстрация -->
+        <div id="demo" class="content-section">
+            <h2 class="section-title" data-ru="🔬 Демонстрация" data-kz="🔬 Демонстрация">🔬 Интерактивті демонстрация</h2>
+            
+            <div class="demo-container">
+                <h3 data-ru="Моделирование полного внутреннего отражения" data-kz="Толық ішкі шағылысуды модельдеу">Толық ішкі шағылысуды модельдеу</h3>
+                <p data-ru="Изменяйте угол падения и наблюдайте поведение светового луча:" data-kz="Түсу бұрышын өзгертіп, жарық сәулесінің мінез-құлқын бақылаңыз:">Түсу бұрышын өзгертіп, жарық сәулесінің мінез-құлқын бақылаңыз:</p>
+                
+                <div class="angle-control">
+                    <label for="angleSlider" data-ru="Угол падения: " data-kz="Түсу бұрышы: ">Түсу бұрышы: <span id="angleValue">30</span>°</label>
+                    <input type="range" id="angleSlider" class="angle-slider" min="0" max="90" value="30">
+                </div>
+
+                <svg class="ray-diagram" id="rayDiagram" viewBox="0 0 500 300">
+                    <!-- Орталар шекарасы -->
+                    <line x1="0" y1="150" x2="500" y2="150" stroke="#333" stroke-width="3"/>
+                    <text x="10" y="75" fill="#333" font-size="14" font-weight="bold" data-ru="Стекло (n=1.5)" data-kz="Шыны (n=1.5)">Шыны (n=1.5)</text>
+                    <text x="10" y="175" fill="#333" font-size="14" font-weight="bold" data-ru="Воздух (n=1.0)" data-kz="Ауа (n=1.0)">Ауа (n=1.0)</text>
+                    
+                    <!-- Нормаль -->
+                    <line x1="250" y1="0" x2="250" y2="300" stroke="#666" stroke-width="1" stroke-dasharray="5,5"/>
+                    <text x="255" y="20" fill="#666" font-size="10" data-ru="Нормаль" data-kz="Нормаль">Нормаль</text>
+                    
+                    <!-- Түсетін сәуле -->
+                    <line id="incidentRay" x1="150" y1="50" x2="250" y2="150" stroke="#ff4444" stroke-width="4">
+                        <animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite"/>
+                    </line>
+                    <text x="180" y="90" fill="#ff4444" font-size="12" font-weight="bold" data-ru="Падающий" data-kz="Түсетін">Түсетін</text>
+                    
+                    <!-- Шағылысқан сәуле -->
+                    <line id="reflectedRay" x1="250" y1="150" x2="350" y2="50" stroke="#4444ff" stroke-width="4">
+                        <animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite" begin="0.5s"/>
+                    </line>
+                    <text x="320" y="90" fill="#4444ff" font-size="12" font-weight="bold" data-ru="Отраженный" data-kz="Шағылысқан">Шағылысқан</text>
+                    
+                    <!-- Сынған сәуле -->
+                    <line id="refractedRay" x1="250" y1="150" x2="350" y2="250" stroke="#44ff44" stroke-width="4">
+                        <animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite" begin="1s"/>
+                    </line>
+                    <text id="refractedLabel" x="320" y="210" fill="#44ff44" font-size="12" font-weight="bold" data-ru="Преломленный" data-kz="Сынған">Сынған</text>
+                    
+                    <!-- Углы -->
+                    <text id="incidentAngle" x="200" y="120" fill="#ff4444" font-size="14" font-weight="bold">30°</text>
+                    <text id="reflectedAngle" x="300" y="120" fill="#4444ff" font-size="14" font-weight="bold">30°</text>
+                    <text id="refractedAngle" x="300" y="180" fill="#44ff44" font-size="14" font-weight="bold">48.6°</text>
+                    <text id="criticalAngleText" x="10" y="290" fill="#333" font-size="12">θ_кр = 41.8°</text>
+                    
+                    <!-- Точка падения -->
+                    <circle cx="250" cy="150" r="4" fill="#333"/>
+                </svg>
+
+                <div id="explanationText" style="margin-top: 20px; padding: 15px; background: #e3f2fd; border-radius: 8px;">
+                    <p>Түсу бұрышы 30° болғанда жарықтың қалыпты сынуы жүреді.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Тест -->
+        <div id="test" class="content-section">
+            <h2 class="section-title" data-ru="📝 Тест на понимание" data-kz="📝 Түсіну тесті">📝 Түсіну тесті</h2>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="testProgress"></div>
+            </div>
+
+            <div class="quiz-question">
+                <h3 data-ru="Вопрос 1 из 5" data-kz="1-сұрақ 5-тен">1-сұрақ 5-тен</h3>
+                <p data-ru="В каком случае возникает полное внутреннее отражение?" data-kz="Толық ішкі шағылысу қандай жағдайда пайда болады?">Толық ішкі шағылысу қандай жағдайда пайда болады?</p>
+                <div class="quiz-options">
+                    <label class="quiz-option">
+                        <input type="radio" name="q1" value="a"> <span data-ru="Свет переходит из менее плотной среды в более плотную" data-kz="Жарық сирек ортадан тығыз ортаға өтеді">Жарық сирек ортадан тығыз ортаға өтеді</span>
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="q1" value="b"> <span data-ru="Угол падения меньше критического угла" data-kz="Түсу бұрышы критикалық бұрыштан кіші">Түсу бұрышы критикалық бұрыштан кіші</span>
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="q1" value="c"> <span data-ru="Свет переходит из плотной среды в менее плотную и угол падения больше критического" data-kz="Жарық тығыз ортадан сирек ортаға өтеді және түсу бұрышы критикалық бұрыштан үлкен">Жарық тығыз ортадан сирек ортаға өтеді және түсу бұрышы критикалық бұрыштан үлкен</span>
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="q1" value="d"> <span data-ru="При любом угле падения" data-kz="Кез келген түсу бұрышында">Кез келген түсу бұрышында</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="quiz-question">
+                <h3 data-ru="Вопрос 2 из 5" data-kz="2-сұрақ 5-тен">Вопрос 2 из 5</h3>
+                <p data-ru="Критический угол для границы стекло-воздух (n₁=1.5, n₂=1.0) составляет:" data-kz="Шыны-ауа шекарасы үшін критикалық бұрыш (n₁=1.5, n₂=1.0) құрайды:">Критический угол для границы стекло-воздух (n₁=1.5, n₂=1.0) составляет:</p>
+                <div class="quiz-options">
+                    <label class="quiz-option">
+                        <input type="radio" name="q2" value="a"> 30°
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="q2" value="b"> 41.8°
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="q2" value="c"> 60°
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="q2" value="d"> 90°
+                    </label>
+                </div>
+            </div>
+
+            <div class="quiz-question">
+                <h3 data-ru="Вопрос 3 из 5" data-kz="3-сұрақ 5-тен">Вопрос 3 из 5</h3>
+                <p data-ru="Где применяется полное внутреннее отражение?" data-kz="Толық ішкі шағылысу қайда қолданылады?">Где применяется полное внутреннее отражение?</p>
+                <div class="quiz-options">
+                    <label class="quiz-option">
+                        <input type="radio" name="q3" value="a"> <span data-ru="В оптоволокне" data-kz="Оптикалық талшықта">В оптоволокне</span>
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="q3" value="b"> <span data-ru="В призмах" data-kz="Призмаларда">В призмах</span>
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="q3" value="c"> <span data-ru="В алмазах для создания блеска" data-kz="Алмастарда жарқырау үшін">В алмазах для создания блеска</span>
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="q3" value="d"> <span data-ru="Во всех перечисленных случаях" data-kz="Аталған барлық жағдайларда">Во всех перечисленных случаях</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="quiz-question">
+                <h3 data-ru="Вопрос 4 из 5" data-kz="4-сұрақ 5-тен">Вопрос 4 из 5</h3>
+                <p data-ru="Что происходит с преломленным лучом при полном внутреннем отражении?" data-kz="Толық ішкі шағылысу кезінде сынған сәулемен не болады?">Что происходит с преломленным лучом при полном внутреннем отражении?</p>
+                <div class="quiz-options">
+                    <label class="quiz-option">
+                        <input type="radio" name="q4" value="a"> <span data-ru="Он преломляется под углом 90°" data-kz="Ол 90° бұрышпен сынады">Он преломляется под углом 90°</span>
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="q4" value="b"> <span data-ru="Он исчезает" data-kz="Ол жоғалады">Он исчезает</span>
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="q4" value="c"> <span data-ru="Он отражается обратно" data-kz="Ол кері шағылады">Он отражается обратно</span>
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="q4" value="d"> <span data-ru="Он проходит через границу раздела" data-kz="Ол бөліну шекарасынан өтеді">Он проходит через границу раздела</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="quiz-question">
+                <h3 data-ru="Вопрос 5 из 5" data-kz="5-сұрақ 5-тен">Вопрос 5 из 5</h3>
+                <p data-ru="Формула для критического угла:" data-kz="Критикалық бұрыш формуласы:">Формула для критического угла:</p>
+                <div class="quiz-options">
+                    <label class="quiz-option">
+                        <input type="radio" name="q5" value="a"> sin θ_кр = n₁/n₂
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="q5" value="b"> sin θ_кр = n₂/n₁
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="q5" value="c"> cos θ_кр = n₂/n₁
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="q5" value="d"> tg θ_кр = n₂/n₁
+                    </label>
+                </div>
+            </div>
+
+            <button class="btn" onclick="checkAnswers()" id="checkBtn" data-ru="Проверить ответы" data-kz="Жауаптарды тексеру">Проверить ответы</button>
+            <div id="testResults" style="margin-top: 20px;"></div>
+            <div id="errorAnalysis" style="margin-top: 20px;"></div>
+        </div>
+
+        <!-- Задачи -->
+        <div id="problems" class="content-section">
+            <h2 class="section-title" data-ru="🧮 Решение задач" data-kz="🧮 Есептер шығару">🧮 Решение задач</h2>
+
+            <div class="problem">
+                <h3 data-ru="Задача 1 (Теоретическая)" data-kz="1-есеп (Теориялық)">Задача 1 (Теоретическая)</h3>
+                <p data-ru="Луч света падает из стекла (n=1.6) на границу с воздухом под углом 45°. Произойдет ли полное внутреннее отражение?" data-kz="Жарық сәулесі шыныдан (n=1.6) ауамен шекараға 45° бұрышпен түседі. Толық ішкі шағылысу болама?">Луч света падает из стекла (n=1.6) на границу с воздухом под углом 45°. Произойдет ли полное внутреннее отражение?</p>
+                <div style="margin: 15px 0;">
+                    <label data-ru="Ваш ответ:" data-kz="Сіздің жауабыңыз:">Ваш ответ:</label>
+                    <select id="answer1" style="margin-left: 10px; padding: 8px; border-radius: 4px; border: 2px solid #ddd;">
+                        <option value="" data-ru="Выберите ответ" data-kz="Жауапты таңдаңыз">Выберите ответ</option>
+                        <option value="yes" data-ru="Да, произойдет" data-kz="Иә, болады">Да, произойдет</option>
+                        <option value="no" data-ru="Нет, не произойдет" data-kz="Жоқ, болмайды">Нет, не произойдет</option>
+                    </select>
+                </div>
+                <button class="show-solution-btn" onclick="checkAndShowSolution(1)" disabled id="showBtn1" data-ru="Проверить и показать решение" data-kz="Тексеру және шешімді көрсету">Проверить и показать решение</button>
+                <div class="solution" id="solution1">
+                    <h4 data-ru="Решение:" data-kz="Шешімі:">Решение:</h4>
+                    <p data-ru="1. Найдем критический угол:" data-kz="1. Критикалық бұрышты табамыз:">1. Найдем критический угол:</p>
+                    <p>sin θ_кр = n₂/n₁ = 1.0/1.6 = 0.625</p>
+                    <p>θ_кр = arcsin(0.625) ≈ 38.7°</p>
+                    <p data-ru="2. Сравним с углом падения:" data-kz="2. Түсу бұрышымен салыстырамыз:">2. Сравним с углом падения:</p>
+                    <p>45° > 38.7°</p>
+                    <p><strong data-ru="Правильный ответ:" data-kz="Дұрыс жауап:">Правильный ответ:</strong> <span data-ru="Да, произойдет полное внутреннее отражение, так как угол падения больше критического." data-kz="Иә, толық ішкі шағылысу болады, себебі түсу бұрышы критикалық бұрыштан үлкен.">Да, произойдет полное внутреннее отражение, так как угол падения больше критического.</span></p>
+                    <div id="result1" style="margin-top: 10px; padding: 10px; border-radius: 6px;"></div>
+                </div>
+            </div>
+
+            <div class="problem">
+                <h3 data-ru="Задача 2 (Расчетная)" data-kz="2-есеп (Есептеу)">Задача 2 (Расчетная)</h3>
+                <p data-ru="Определите критический угол для границы алмаз-воздух, если показатель преломления алмаза n=2.42." data-kz="Алмас-ауа шекарасы үшін критикалық бұрышты анықтаңыз, егер алмастың сыну көрсеткіші n=2.42 болса.">Определите критический угол для границы алмаз-воздух, если показатель преломления алмаза n=2.42.</p>
+                <div style="margin: 15px 0;">
+                    <label data-ru="Критический угол (в градусах):" data-kz="Критикалық бұрыш (градуспен):">Критический угол (в градусах):</label>
+                    <input type="number" id="answer2" placeholder="Введите угол" style="margin-left: 10px; padding: 8px; border-radius: 4px; border: 2px solid #ddd; width: 100px;" data-ru="Введите угол" data-kz="Бұрышты енгізіңіз">
+                </div>
+                <button class="show-solution-btn" onclick="checkAndShowSolution(2)" disabled id="showBtn2" data-ru="Проверить и показать решение" data-kz="Тексеру және шешімді көрсету">Проверить и показать решение</button>
+                <div class="solution" id="solution2">
+                    <h4 data-ru="Решение:" data-kz="Шешімі:">Решение:</h4>
+                    <p data-ru="Используем формулу для критического угла:" data-kz="Критикалық бұрыш формуласын қолданамыз:">Используем формулу для критического угла:</p>
+                    <p>sin θ_кр = n_ауа/n_алмас = 1.0/2.42 ≈ 0.413</p>
+                    <p>θ_кр = arcsin(0.413) ≈ 24.4°</p>
+                    <p><strong data-ru="Правильный ответ:" data-kz="Дұрыс жауап:">Правильный ответ:</strong> <span data-ru="Критический угол составляет примерно 24.4°" data-kz="Критикалық бұрыш шамамен 24.4° құрайды">Критический угол составляет примерно 24.4°</span></p>
+                    <div id="result2" style="margin-top: 10px; padding: 10px; border-radius: 6px;"></div>
+                </div>
+            </div>
+
+            <div class="problem">
+                <h3 data-ru="Задача 3 (Функциональная)" data-kz="3-есеп (Функционалдық)">Задача 3 (Функциональная)</h3>
+                <p data-ru="🏊‍♂️ Пловец находится под водой на глубине 2 метра. Под каким максимальным углом к вертикали он может видеть объекты над поверхностью воды? (показатель преломления воды n=1.33)" data-kz="🏊‍♂️ Жүзуші 2 метр тереңдікте су астында тұр. Ол су бетіндегі заттарды тікке қарай қандай максималды бұрыш астында көре алады? (судың сыну көрсеткіші n=1.33)">🏊‍♂️ Пловец находится под водой на глубине 2 метра. Под каким максимальным углом к вертикали он может видеть объекты над поверхностью воды? (показатель преломления воды n=1.33)</p>
+                <div style="margin: 15px 0;">
+                    <label data-ru="Максимальный угол (в градусах):" data-kz="Максималды бұрыш (градуспен):">Максимальный угол (в градусах):</label>
+                    <input type="number" id="answer3" placeholder="Введите угол" style="margin-left: 10px; padding: 8px; border-radius: 4px; border: 2px solid #ddd; width: 100px;" data-ru="Введите угол" data-kz="Бұрышты енгізіңіз">
+                </div>
+                <button class="show-solution-btn" onclick="checkAndShowSolution(3)" disabled id="showBtn3" data-ru="Проверить и показать решение" data-kz="Тексеру және шешімді көрсету">Проверить и показать решение</button>
+                <div class="solution" id="solution3">
+                    <h4 data-ru="Решение:" data-kz="Шешімі:">Решение:</h4>
+                    <p data-ru="Это обратная задача полного внутреннего отражения. Пловец может видеть весь надводный мир через 'окно Снелла'." data-kz="Бұл толық ішкі шағылысудың кері есебі. Жүзуші барлық су үстіндегі әлемді 'Снелл терезесі' арқылы көре алады.">Это обратная задача полного внутреннего отражения. Пловец может видеть весь надводный мир через "окно Снелла".</p>
+                    <p data-ru="Критический угол для воды-воздух:" data-kz="Су-ауа үшін критикалық бұрыш:">Критический угол для воды-воздух:</p>
+                    <p>sin θ_кр = n_ауа/n_су = 1.0/1.33 ≈ 0.752</p>
+                    <p>θ_кр = arcsin(0.752) ≈ 48.6°</p>
+                    <p><strong data-ru="Правильный ответ:" data-kz="Дұрыс жауап:">Правильный ответ:</strong> <span data-ru="Максимальный угол составляет примерно 48.6° к вертикали" data-kz="Максималды бұрыш тікке қарай шамамен 48.6° құрайды">Максимальный угол составляет примерно 48.6° к вертикали</span></p>
+                    <p><em data-ru="Интересный факт:" data-kz="Қызықты факт:">Интересный факт:</em> <span data-ru="Весь надводный мир виден пловцу в конусе с углом ~97°!" data-kz="Барлық су үстіндегі әлем жүзушіге ~97° бұрышты конуста көрінеді!">Весь надводный мир виден пловцу в конусе с углом ~97°!</span></p>
+                    <div id="result3" style="margin-top: 10px; padding: 10px; border-radius: 6px;"></div>
+                </div>
+            </div>
+
+            <div class="problem">
+                <h3 data-ru="Задача 4 (Практическая)" data-kz="4-есеп (Практикалық)">Задача 4 (Практическая)</h3>
+                <p data-ru="💎 Ювелир хочет огранить алмаз так, чтобы максимальное количество света отражалось внутри камня. При каком минимальном угле падения на грань произойдет полное внутреннее отражение? (n_алмаза = 2.42)" data-kz="💎 Зергер алмасты тасқа ішінде максималды жарық шағылысатындай етіп кесуді қалайды. Қырына қандай минималды түсу бұрышында толық ішкі шағылысу болады? (n_алмас = 2.42)">💎 Ювелир хочет огранить алмаз так, чтобы максимальное количество света отражалось внутри камня. При каком минимальном угле падения на грань произойдет полное внутреннее отражение? (n_алмаза = 2.42)</p>
+                <div style="margin: 15px 0;">
+                    <label data-ru="Минимальный угол (в градусах):" data-kz="Минималды бұрыш (градуспен):">Минимальный угол (в градусах):</label>
+                    <input type="number" id="answer4" placeholder="Введите угол" style="margin-left: 10px; padding: 8px; border-radius: 4px; border: 2px solid #ddd; width: 100px;" data-ru="Введите угол" data-kz="Бұрышты енгізіңіз">
+                </div>
+                <button class="show-solution-btn" onclick="checkAndShowSolution(4)" disabled id="showBtn4" data-ru="Проверить и показать решение" data-kz="Тексеру және шешімді көрсету">Проверить и показать решение</button>
+                <div class="solution" id="solution4">
+                    <h4 data-ru="Решение:" data-kz="Шешімі:">Решение:</h4>
+                    <p data-ru="Для алмаз-воздух границы:" data-kz="Алмас-ауа шекарасы үшін:">Для алмаз-воздух границы:</p>
+                    <p>sin θ_кр = n_ауа/n_алмас = 1.0/2.42 ≈ 0.413</p>
+                    <p>θ_кр = arcsin(0.413) ≈ 24.4°</p>
+                    <p><strong data-ru="Правильный ответ:" data-kz="Дұрыс жауап:">Правильный ответ:</strong> <span data-ru="Минимальный угол составляет 24.4°" data-kz="Минималды бұрыш 24.4° құрайды">Минимальный угол составляет 24.4°</span></p>
+                    <p><em data-ru="Практическое применение:" data-kz="Практикалық қолдану:">Практическое применение:</em> <span data-ru="Именно поэтому алмазы гранят под определенными углами - чтобы свет 'запирался' внутри и создавал максимальный блеск!" data-kz="Сондықтан алмастарды белгілі бұрыштармен кеседі - жарық ішінде 'қамалып', максималды жарқырау тудыру үшін!">Именно поэтому алмазы гранят под определенными углами - чтобы свет "запирался" внутри и создавал максимальный блеск!</span></p>
+                    <div id="result4" style="margin-top: 10px; padding: 10px; border-radius: 6px;"></div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- Рефлексия -->
+        <div id="reflection" class="content-section">
+            <h2 class="section-title" data-ru="💭 Рефлексия и самооценка" data-kz="💭 Рефлексия және өзін-өзі бағалау">💭 Рефлексия и самооценка</h2>
+
+            <div class="reflection-form">
+                <h3 data-ru="🎯 Достижение целей обучения" data-kz="🎯 Оқу мақсаттарына жету">🎯 Достижение целей обучения</h3>
+                <p data-ru="Оцените, насколько хорошо вы достигли следующих целей:" data-kz="Келесі мақсаттарға қаншалықты жақсы жеткеніңізді бағалаңыз:">Оцените, насколько хорошо вы достигли следующих целей:</p>
+                <div style="margin: 15px 0;">
+                    <div style="margin: 10px 0;">
+                        <label data-ru="Понимание физической сути полного внутреннего отражения:" data-kz="Толық ішкі шағылысудың физикалық мәнін түсіну:">Понимание физической сути полного внутреннего отражения:</label>
+                        <select name="goal1" style="margin-left: 10px; padding: 5px;">
+                            <option value="" data-ru="Выберите" data-kz="Таңдаңыз">Выберите</option>
+                            <option value="1" data-ru="Не понимаю (1)" data-kz="Түсінбеймін (1)">Не понимаю (1)</option>
+                            <option value="2" data-ru="Частично понимаю (2)" data-kz="Ішінара түсінемін (2)">Частично понимаю (2)</option>
+                            <option value="3" data-ru="Хорошо понимаю (3)" data-kz="Жақсы түсінемін (3)">Хорошо понимаю (3)</option>
+                            <option value="4" data-ru="Отлично понимаю (4)" data-kz="Өте жақсы түсінемін (4)">Отлично понимаю (4)</option>
+                        </select>
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <label data-ru="Умение решать задачи на критический угол:" data-kz="Критикалық бұрыш есептерін шығару дағдысы:">Умение решать задачи на критический угол:</label>
+                        <select name="goal2" style="margin-left: 10px; padding: 5px;">
+                            <option value="" data-ru="Выберите" data-kz="Таңдаңыз">Выберите</option>
+                            <option value="1" data-ru="Не умею (1)" data-kz="Білмеймін (1)">Не умею (1)</option>
+                            <option value="2" data-ru="Решаю с помощью (2)" data-kz="Көмекпен шығарамын (2)">Решаю с помощью (2)</option>
+                            <option value="3" data-ru="Решаю самостоятельно (3)" data-kz="Өзім шығарамын (3)">Решаю самостоятельно (3)</option>
+                            <option value="4" data-ru="Решаю легко (4)" data-kz="Оңай шығарамын (4)">Решаю легко (4)</option>
+                        </select>
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <label data-ru="Понимание практических применений:" data-kz="Практикалық қолданыстарды түсіну:">Понимание практических применений:</label>
+                        <select name="goal3" style="margin-left: 10px; padding: 5px;">
+                            <option value="" data-ru="Выберите" data-kz="Таңдаңыз">Выберите</option>
+                            <option value="1" data-ru="Не вижу связи (1)" data-kz="Байланысты көрмеймін (1)">Не вижу связи (1)</option>
+                            <option value="2" data-ru="Понимаю некоторые примеры (2)" data-kz="Кейбір мысалдарды түсінемін (2)">Понимаю некоторые примеры (2)</option>
+                            <option value="3" data-ru="Понимаю большинство применений (3)" data-kz="Көптеген қолданыстарды түсінемін (3)">Понимаю большинство применений (3)</option>
+                            <option value="4" data-ru="Могу привести свои примеры (4)" data-kz="Өз мысалдарымды келтіре аламын (4)">Могу привести свои примеры (4)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="reflection-form">
+                <h3 data-ru="🔍 Метакогнитивная рефлексия" data-kz="🔍 Метакогнитивті рефлексия">🔍 Метакогнитивная рефлексия</h3>
+                <div style="margin: 15px 0;">
+                    <h4 data-ru="Какие стратегии обучения помогли вам больше всего?" data-kz="Қандай оқу стратегиялары сізге ең көп көмектесті?">Какие стратегии обучения помогли вам больше всего?</h4>
+                    <label style="display: block; margin: 8px 0;">
+                        <input type="checkbox" name="strategies" value="visual"> <span data-ru="📊 Визуальная демонстрация с диаграммами" data-kz="📊 Диаграммалармен визуалды демонстрация">📊 Визуальная демонстрация с диаграммами</span>
+                    </label>
+                    <label style="display: block; margin: 8px 0;">
+                        <input type="checkbox" name="strategies" value="interactive"> <span data-ru="🎮 Интерактивные элементы (слайдер угла)" data-kz="🎮 Интерактивті элементтер (бұрыш слайдері)">🎮 Интерактивные элементы (слайдер угла)</span>
+                    </label>
+                    <label style="display: block; margin: 8px 0;">
+                        <input type="checkbox" name="strategies" value="problems"> <span data-ru="🧮 Решение практических задач" data-kz="🧮 Практикалық есептер шығару">🧮 Решение практических задач</span>
+                    </label>
+                    <label style="display: block; margin: 8px 0;">
+                        <input type="checkbox" name="strategies" value="examples"> <span data-ru="🌍 Примеры из жизни" data-kz="🌍 Өмірден мысалдар">🌍 Примеры из жизни</span>
+                    </label>
+                    <label style="display: block; margin: 8px 0;">
+                        <input type="checkbox" name="strategies" value="testing"> <span data-ru="📝 Тестирование знаний" data-kz="📝 Білімді тестілеу">📝 Тестирование знаний</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="reflection-form">
+                <h3 data-ru="💡 Инсайты и открытия" data-kz="💡 Түсініктер мен ашылулар">💡 Инсайты и открытия</h3>
+                <textarea class="reflection-textarea" placeholder="Что стало для вас неожиданным открытием? Какие 'ага-моменты' у вас были?" data-ru="Что стало для вас неожиданным открытием? Какие 'ага-моменты' у вас были?" data-kz="Сіз үшін не күтпеген ашылу болды? Қандай 'аха-сәттер' болды?"></textarea>
+            </div>
+
+            <div class="reflection-form">
+                <h3 data-ru="🔗 Связи с другими знаниями" data-kz="🔗 Басқа білімдермен байланыс">🔗 Связи с другими знаниями</h3>
+                <textarea class="reflection-textarea" placeholder="Как эта тема связана с тем, что вы изучали раньше? Какие параллели вы видите?" data-ru="Как эта тема связана с тем, что вы изучали раньше? Какие параллели вы видите?" data-kz="Бұл тақырып бұрын үйренгендеріңізбен қалай байланысты? Қандай параллельдерді көресіз?"></textarea>
+            </div>
+
+            <div class="reflection-form">
+                <h3 data-ru="🎯 План дальнейшего изучения" data-kz="🎯 Әрі қарай оқу жоспары">🎯 План дальнейшего изучения</h3>
+                <div style="margin: 15px 0;">
+                    <h4 data-ru="Что бы вы хотели изучить дополнительно?" data-kz="Қосымша не үйренгіңіз келеді?">Что бы вы хотели изучить дополнительно?</h4>
+                    <label style="display: block; margin: 8px 0;">
+                        <input type="checkbox" name="future" value="fiber"> <span data-ru="🌐 Подробнее об оптоволоконных технологиях" data-kz="🌐 Оптикалық талшықты технологиялар туралы толығырақ">🌐 Подробнее об оптоволоконных технологиях</span>
+                    </label>
+                    <label style="display: block; margin: 8px 0;">
+                        <input type="checkbox" name="future" value="gems"> <span data-ru="💎 Оптические свойства драгоценных камней" data-kz="💎 Асыл тастардың оптикалық қасиеттері">💎 Оптические свойства драгоценных камней</span>
+                    </label>
+                    <label style="display: block; margin: 8px 0;">
+                        <input type="checkbox" name="future" value="medical"> <span data-ru="🏥 Применение в медицинских приборах" data-kz="🏥 Медициналық құралдарда қолдану">🏥 Применение в медицинских приборах</span>
+                    </label>
+                    <label style="display: block; margin: 8px 0;">
+                        <input type="checkbox" name="future" value="advanced"> <span data-ru="🔬 Более сложные оптические явления" data-kz="🔬 Күрделірек оптикалық құбылыстар">🔬 Более сложные оптические явления</span>
+                    </label>
+                    <label style="display: block; margin: 8px 0;">
+                        <input type="checkbox" name="future" value="experiments"> <span data-ru="🧪 Домашние эксперименты с оптикой" data-kz="🧪 Оптикамен үйдегі тәжірибелер">🧪 Домашние эксперименты с оптикой</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="reflection-form">
+                <h3 data-ru="📈 Самооценка прогресса" data-kz="📈 Прогрессті өзін-өзі бағалау">📈 Самооценка прогресса</h3>
+                <div style="margin: 15px 0;">
+                    <p data-ru="До изучения темы мой уровень знаний был:" data-kz="Тақырыпты үйренгенге дейін менің білім деңгейім:">До изучения темы мой уровень знаний был:</p>
+                    <input type="range" id="beforeLevel" min="1" max="10" value="3" style="width: 100%;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                        <span data-ru="1 (ничего не знал)" data-kz="1 (ештеңе білмедім)">1 (ничего не знал)</span>
+                        <span data-ru="10 (эксперт)" data-kz="10 (сарапшы)">10 (эксперт)</span>
+                    </div>
+                </div>
+                <div style="margin: 15px 0;">
+                    <p data-ru="После изучения мой уровень знаний:" data-kz="Үйренгеннен кейін менің білім деңгейім:">После изучения мой уровень знаний:</p>
+                    <input type="range" id="afterLevel" min="1" max="10" value="7" style="width: 100%;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                        <span data-ru="1 (ничего не знаю)" data-kz="1 (ештеңе білмеймін)">1 (ничего не знаю)</span>
+                        <span data-ru="10 (эксперт)" data-kz="10 (сарапшы)">10 (эксперт)</span>
+                    </div>
+                </div>
+                <div id="progressIndicator" style="margin-top: 15px; padding: 10px; background: #e3f2fd; border-radius: 8px;">
+                    <p data-ru="Ваш прогресс: " data-kz="Сіздің прогрессіңіз: ">Ваш прогресс: <span id="progressValue">+4 уровня</span> 📈</p>
+                </div>
+            </div>
+
+            <button class="btn" onclick="saveReflection()" data-ru="Завершить рефлексию" data-kz="Рефлексияны аяқтау">Завершить рефлексию</button>
+            <div id="reflectionResult" style="margin-top: 20px;"></div>
+        </div>
+
+        <!-- Раздел для учителя -->
+        <div id="teacher" class="content-section">
+            <h2 class="section-title" data-ru="👨‍🏫 Панель учителя" data-kz="👨‍🏫 Мұғалім панелі">👨‍🏫 Панель учителя</h2>
+            
+            <!-- Форма входа -->
+            <div id="teacherLogin" style="max-width: 400px; margin: 0 auto;">
+                <div style="background: rgba(156, 39, 176, 0.1); padding: 30px; border-radius: 15px; text-align: center;">
+                    <h3 data-ru="🔐 Вход для преподавателя" data-kz="🔐 Оқытушыға кіру">🔐 Вход для преподавателя</h3>
+                    <p style="color: #666; margin-bottom: 20px;" data-ru="Введите пароль для доступа к результатам учеников" data-kz="Оқушылардың нәтижелеріне қол жеткізу үшін құпия сөзді енгізіңіз">Введите пароль для доступа к результатам учеников</p>
+                    
+                    <input type="password" id="teacherPassword" placeholder="Пароль" style="width: 100%; padding: 15px; border: 2px solid #ddd; border-radius: 8px; font-size: 1.1rem; margin-bottom: 20px; text-align: center;" data-ru="Пароль" data-kz="Құпия сөз">
+                    
+                    <button class="btn" onclick="checkTeacherPassword()" style="background: linear-gradient(45deg, #9c27b0 0%, #673ab7 100%); font-size: 1.1rem; padding: 15px 30px;" data-ru="Войти" data-kz="Кіру">Войти</button>
+                    
+                    <div id="passwordError" style="margin-top: 15px;"></div>
+                    
+                    <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 12px; text-align: left;">
+                        <h4 style="color: #9c27b0; margin-bottom: 15px;" data-ru="📊 Что доступно в панели:" data-kz="📊 Панельде қол жетімді:">📊 Что доступно в панели:</h4>
+                        <ul style="margin: 0; padding-left: 20px; color: #555;">
+                            <li data-ru="Результаты тестов всех учеников" data-kz="Барлық оқушылардың тест нәтижелері">Результаты тестов всех учеников</li>
+                            <li data-ru="Анализ выполнения задач" data-kz="Есептерді орындау талдауы">Анализ выполнения задач</li>
+                            <li data-ru="Рефлексии и отзывы студентов" data-kz="Студенттердің рефлексиялары мен пікірлері">Рефлексии и отзывы студентов</li>
+                            <li data-ru="Статистика по разделам курса" data-kz="Курс бөлімдері бойынша статистика">Статистика по разделам курса</li>
+                            <li data-ru="Экспорт данных в CSV" data-kz="Деректерді CSV форматында экспорттау">Экспорт данных в CSV</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Панель результатов (скрыта по умолчанию) -->
+            <div id="teacherDashboard" style="display: none;">
+                <div style="background: linear-gradient(135deg, #9c27b0 0%, #673ab7 100%); color: white; padding: 20px; border-radius: 15px; margin-bottom: 30px; text-align: center;">
+                    <h3 data-ru="📈 Аналитика курса" data-kz="📈 Курс аналитикасы">📈 Аналитика курса</h3>
+                    <p data-ru="Полная статистика прохождения курса учениками" data-kz="Оқушылардың курсты өту толық статистикасы">Полная статистика прохождения курса учениками</p>
+                </div>
+
+                <!-- Общая статистика -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                    <div style="background: #e3f2fd; padding: 20px; border-radius: 12px; text-align: center;">
+                        <h4 style="color: #1976d2; margin-bottom: 10px;" data-ru="👥 Всего учеников" data-kz="👥 Барлық оқушылар">👥 Всего учеников</h4>
+                        <div id="totalStudents" style="font-size: 2rem; font-weight: bold; color: #1976d2;">0</div>
+                    </div>
+                    <div style="background: #e8f5e8; padding: 20px; border-radius: 12px; text-align: center;">
+                        <h4 style="color: #388e3c; margin-bottom: 10px;" data-ru="✅ Прошли тест" data-kz="✅ Тестті тапсырды">✅ Прошли тест</h4>
+                        <div id="completedTests" style="font-size: 2rem; font-weight: bold; color: #388e3c;">0</div>
+                    </div>
+                    <div style="background: #e1f5fe; padding: 20px; border-radius: 12px; text-align: center;">
+                        <h4 style="color: #0277bd; margin-bottom: 10px;" data-ru="🧮 Решали задачи" data-kz="🧮 Есептер шығарды">🧮 Решали задачи</h4>
+                        <div id="completedTasks" style="font-size: 2rem; font-weight: bold; color: #0277bd;">0</div>
+                    </div>
+                    <div style="background: #fff3e0; padding: 20px; border-radius: 12px; text-align: center;">
+                        <h4 style="color: #f57c00; margin-bottom: 10px;" data-ru="📊 Средний балл" data-kz="📊 Орташа балл">📊 Средний балл</h4>
+                        <div id="averageScore" style="font-size: 2rem; font-weight: bold; color: #f57c00;">0%</div>
+                    </div>
+                    <div style="background: #f3e5f5; padding: 20px; border-radius: 12px; text-align: center;">
+                        <h4 style="color: #7b1fa2; margin-bottom: 10px;" data-ru="💭 Оставили отзыв" data-kz="💭 Пікір қалдырды">💭 Оставили отзыв</h4>
+                        <div id="reflectionCount" style="font-size: 2rem; font-weight: bold; color: #7b1fa2;">0</div>
+                    </div>
+                </div>
+
+                <!-- Кнопки управления -->
+                <div style="margin-bottom: 30px; text-align: center;">
+                    <button class="btn" onclick="exportData()" style="background: #4caf50; margin: 0 10px;" data-ru="📥 Экспорт данных" data-kz="📥 Деректерді экспорттау">📥 Экспорт данных</button>
+                    <button class="btn" onclick="clearData()" style="background: #f44336; margin: 0 10px;" data-ru="🗑️ Очистить данные" data-kz="🗑️ Деректерді тазалау">🗑️ Очистить данные</button>
+                    <button class="btn" onclick="refreshData()" style="background: #2196f3; margin: 0 10px;" data-ru="🔄 Обновить" data-kz="🔄 Жаңарту">🔄 Обновить</button>
+                </div>
+
+                <!-- Детальные результаты -->
+                <div style="background: white; border-radius: 15px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                    <h3 style="color: #333; margin-bottom: 20px;" data-ru="📋 Детальные результаты учеников" data-kz="📋 Оқушылардың толық нәтижелері">📋 Детальные результаты учеников</h3>
+                    
+                    <!-- Фильтры -->
+                    <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                        <label style="margin-right: 15px;">
+                            <span data-ru="Фильтр по результату:" data-kz="Нәтиже бойынша сүзгі:">Фильтр по результату:</span>
+                            <select id="scoreFilter" onchange="filterResults()" style="margin-left: 10px; padding: 5px;">
+                                <option value="all" data-ru="Все" data-kz="Барлығы">Все</option>
+                                <option value="excellent" data-ru="Отлично (80%+)" data-kz="Өте жақсы (80%+)">Отлично (80%+)</option>
+                                <option value="good" data-ru="Хорошо (60-79%)" data-kz="Жақсы (60-79%)">Хорошо (60-79%)</option>
+                                <option value="poor" data-ru="Нужно повторить (<60%)" data-kz="Қайталау керек (<60%)">Нужно повторить (<60%)</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span data-ru="Поиск по имени:" data-kz="Ат бойынша іздеу:">Поиск по имени:</span>
+                            <input type="text" id="nameFilter" onkeyup="filterResults()" placeholder="Введите имя" style="margin-left: 10px; padding: 5px;" data-ru="Введите имя" data-kz="Атты енгізіңіз">
+                        </label>
+                    </div>
+
+                    <div id="studentsResults" style="max-height: 600px; overflow-y: auto;">
+                        <div style="text-align: center; color: #666; padding: 40px;" data-ru="Данные загружаются..." data-kz="Деректер жүктелуде...">Данные загружаются...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Информация об уроке и авторе -->
+    <footer style="background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); margin-top: 40px; padding: 30px; border-radius: 15px; text-align: center; color: white; box-shadow: 0 8px 32px rgba(0,0,0,0.1);">
+        <div style="max-width: 800px; margin: 0 auto;">
+            <h3 style="margin-bottom: 15px; font-size: 1.5rem;" data-ru="📚 Информация об уроке" data-kz="📚 Сабақ туралы ақпарат">📚 Информация об уроке</h3>
+            <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                <p style="font-size: 1.1rem; margin: 8px 0;"><strong data-ru="Тема урока:" data-kz="Сабақ тақырыбы:">Тема урока:</strong> <span data-ru="Полное внутреннее отражение света" data-kz="Жарықтың толық ішкі шағылысуы">Полное внутреннее отражение света</span></p>
+                <p style="font-size: 1rem; margin: 8px 0;"><strong data-ru="Предмет:" data-kz="Пән:">Предмет:</strong> <span data-ru="Физика (Оптика)" data-kz="Физика (Оптика)">Физика (Оптика)</span></p>
+                <p style="font-size: 1rem; margin: 8px 0;"><strong data-ru="Класс:" data-kz="Сынып:">Класс:</strong> <span data-ru="11 класс" data-kz="11 сынып">11 класс</span></p>
+                <p style="font-size: 1rem; margin: 8px 0;"><strong data-ru="Тип урока:" data-kz="Сабақ түрі:">Тип урока:</strong> <span data-ru="Интерактивный образовательный курс" data-kz="Интерактивті білім беру курсы">Интерактивный образовательный курс</span></p>
+            </div>
+            
+            <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 12px;">
+                <h4 style="margin-bottom: 10px; font-size: 1.2rem;" data-ru="👨‍🏫 Автор работы" data-kz="👨‍🏫 Жұмыс авторы">👨‍🏫 Автор работы</h4>
+                <p style="font-size: 1.1rem; margin: 5px 0;"><strong>Бахтияр, Амина, Мақсат</strong></p>
+                <p style="font-size: 1rem; margin: 5px 0;" data-ru="Учащиеся 11 класса" data-kz="11 сынып оқушылары">Учащиеся 11 класса</p>
+                <p style="font-size: 0.9rem; margin: 5px 0; opacity: 0.9;" data-ru="[Название учебного заведения]" data-kz="[Оқу орнының атауы]">[Название учебного заведения]</p>
+                <p style="font-size: 0.9rem; margin: 5px 0; opacity: 0.8;" data-ru="Создано с использованием современных веб-технологий" data-kz="Заманауи веб-технологияларды пайдаланып жасалған">Создано с использованием современных веб-технологий</p>
+            </div>
+            
+            <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.2);">
+                <p style="font-size: 0.9rem; opacity: 0.8;" data-ru="© 2024 | Интерактивный образовательный контент по физике" data-kz="© 2024 | Физика бойынша интерактивті білім беру контенті">© 2024 | Интерактивный образовательный контент по физике</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let studentName = '';
+        let testCompleted = false;
+        let currentLanguage = 'ru'; // по умолчанию русский
+        let studentData = []; // Хранилище данных учеников
+        const TEACHER_PASSWORD = 'physics2024'; // Пароль для учителя
+
+        // Переводы
+        const translations = {
+            ru: {
+                mainTitle: "🔬 Полное внутреннее отражение",
+                mainSubtitle: "Интерактивный образовательный курс по оптике",
+                welcomeMessage: "Добро пожаловать, {name}! 🎓",
+                nameInputPlaceholder: "Ваше имя",
+                langButtonText: "Қазақша",
+                langButtonIcon: "🇰🇿"
+            },
+            kz: {
+                mainTitle: "🔬 Толық ішкі шағылысу",
+                mainSubtitle: "Оптика бойынша интерактивті білім беру курсы",
+                welcomeMessage: "Қош келдіңіз, {name}! 🎓",
+                nameInputPlaceholder: "Сіздің атыңыз",
+                langButtonText: "Русский",
+                langButtonIcon: "🇷🇺"
+            }
+        };
+
+        // Функция переключения языка
+        function toggleLanguage() {
+            currentLanguage = currentLanguage === 'ru' ? 'kz' : 'ru';
+            updateLanguage();
+        }
+
+        // Обновление текстов на странице
+        function updateLanguage() {
+            const lang = currentLanguage;
+            
+            // Обновляем основные элементы
+            const mainTitle = document.getElementById('mainTitle');
+            const mainSubtitle = document.getElementById('mainSubtitle');
+            const nameInput = document.getElementById('studentName');
+            
+            if (mainTitle) mainTitle.textContent = translations[lang].mainTitle;
+            if (mainSubtitle) mainSubtitle.textContent = translations[lang].mainSubtitle;
+            if (nameInput) nameInput.placeholder = translations[lang].nameInputPlaceholder;
+            
+            // Обновляем кнопки переключения языка
+            const langText = document.getElementById('langText');
+            const langIcon = document.getElementById('langIcon');
+            const langTextStart = document.getElementById('langTextStart');
+            const langIconStart = document.getElementById('langIconStart');
+            
+            if (langText) langText.textContent = translations[lang].langButtonText;
+            if (langIcon) langIcon.textContent = translations[lang].langButtonIcon;
+            if (langTextStart) langTextStart.textContent = translations[lang].langButtonText;
+            if (langIconStart) langIconStart.textContent = translations[lang].langButtonIcon;
+            
+            // Обновляем приветственное сообщение если есть имя
+            if (studentName) {
+                const welcomeMsg = document.getElementById('welcomeMessage');
+                if (welcomeMsg) {
+                    welcomeMsg.textContent = translations[lang].welcomeMessage.replace('{name}', studentName);
+                }
+            }
+            
+            // Обновляем все элементы с data-атрибутами
+            const elementsWithTranslation = document.querySelectorAll('[data-ru][data-kz]');
+            elementsWithTranslation.forEach(element => {
+                const text = element.getAttribute(`data-${lang}`);
+                if (text) {
+                    element.textContent = text;
+                }
+            });
+            
+            // Обновляем навигационные кнопки
+            const navTexts = document.querySelectorAll('.nav-text');
+            navTexts.forEach(element => {
+                const text = element.getAttribute(`data-${lang}`);
+                if (text) {
+                    element.textContent = text;
+                }
+            });
+        }
+
+        // QR код генерация (простая версия)
+        function generateQRCode() {
+            const qrDiv = document.getElementById('qrcode');
+            const currentUrl = window.location.href;
+            
+            // Создаем простой QR код используя внешний сервис
+            const qrImg = document.createElement('img');
+            qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(currentUrl)}`;
+            qrImg.alt = 'QR код сайта';
+            qrImg.style.border = '2px solid #ddd';
+            qrImg.style.borderRadius = '8px';
+            qrDiv.appendChild(qrImg);
+        }
+
+        // Начало курса
+        function startCourse() {
+            const nameInput = document.getElementById('studentName');
+            if (!nameInput.value.trim()) {
+                const alertMsg = currentLanguage === 'ru' ? 'Пожалуйста, введите ваше имя' : 'Атыңызды енгізіңіз';
+                // Используем inline уведомление вместо alert
+                const warningDiv = document.createElement('div');
+                warningDiv.style.cssText = 'background: #ffebee; color: #d32f2f; padding: 10px; border-radius: 6px; margin-top: 10px; text-align: center;';
+                warningDiv.textContent = alertMsg;
+                nameInput.parentNode.appendChild(warningDiv);
+                setTimeout(() => warningDiv.remove(), 3000);
+                return;
+            }
+            
+            studentName = nameInput.value.trim();
+            document.getElementById('nameForm').style.display = 'none';
+            document.getElementById('mainHeader').style.display = 'block';
+            document.getElementById('mainNav').style.display = 'block';
+            document.getElementById('languageToggle').style.display = 'block';
+            
+            // Обновляем приветственное сообщение
+            const welcomeMsg = document.getElementById('welcomeMessage');
+            welcomeMsg.textContent = translations[currentLanguage].welcomeMessage.replace('{name}', studentName);
+            
+            // Показать первый раздел
+            showSection('literacy');
+        }
+
+        // Навигация между разделами
+        function showSection(sectionId) {
+            // Скрыть все разделы
+            const sections = document.querySelectorAll('.content-section:not(#nameForm)');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            // Убрать активный класс с кнопок
+            const buttons = document.querySelectorAll('.nav-button');
+            buttons.forEach(button => button.classList.remove('active'));
+            
+            // Показать выбранный раздел
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Активировать соответствующую кнопку
+            event.target.classList.add('active');
+        }
+
+        // Демонстрация с улучшенной анимацией
+        function initDemo() {
+            const angleSlider = document.getElementById('angleSlider');
+            const angleValue = document.getElementById('angleValue');
+            const explanationText = document.getElementById('explanationText');
+            
+            if (!angleSlider) return;
+            
+            angleSlider.addEventListener('input', function() {
+                const angle = parseInt(this.value);
+                angleValue.textContent = angle;
+                
+                const criticalAngle = 41.8; // для стекло-воздух
+                
+                // Обновить диаграмму
+                updateRayDiagram(angle);
+                
+                // Обновить объяснение
+                if (angle > criticalAngle) {
+                    const totalReflectionText = currentLanguage === 'ru' ? 
+                        `<p><strong>🔴 Полное внутреннее отражение!</strong> При угле падения ${angle}° (больше критического угла ${criticalAngle}°) весь свет отражается обратно в стекло. Преломленный луч исчезает!</p>` :
+                        `<p><strong>🔴 Толық ішкі шағылысу!</strong> Түсу бұрышы ${angle}° болғанда (критикалық бұрыш ${criticalAngle}°-тан үлкен) барлық жарық шыныға қайта шағылады. Сынған сәуле жоғалады!</p>`;
+                    explanationText.innerHTML = totalReflectionText;
+                    explanationText.style.background = '#ffebee';
+                } else if (angle === criticalAngle) {
+                    const criticalText = currentLanguage === 'ru' ? 
+                        `<p><strong>⚡ Критический угол!</strong> При угле падения ${angle}° преломленный луч скользит вдоль границы раздела.</p>` :
+                        `<p><strong>⚡ Критикалық бұрыш!</strong> Түсу бұрышы ${angle}° болғанда сынған сәуле бөліну шекарасы бойымен сырғанайды.</p>`;
+                    explanationText.innerHTML = criticalText;
+                    explanationText.style.background = '#fff3e0';
+                } else {
+                    const normalRefractionText = currentLanguage === 'ru' ? 
+                        `<p><strong>🟢 Обычное преломление</strong> При угле падения ${angle}° (меньше критического угла ${criticalAngle}°) происходит обычное преломление света.</p>` :
+                        `<p><strong>🟢 Қалыпты сыну</strong> Түсу бұрышы ${angle}° болғанда (критикалық бұрыш ${criticalAngle}°-тан кіші) жарықтың қалыпты сынуы жүреді.</p>`;
+                    explanationText.innerHTML = normalRefractionText;
+                    explanationText.style.background = '#e3f2fd';
+                }
+            });
+        }
+
+        function updateRayDiagram(angle) {
+            const criticalAngle = 41.8;
+            const refractedRay = document.getElementById('refractedRay');
+            const refractedLabel = document.getElementById('refractedLabel');
+            const incidentAngle = document.getElementById('incidentAngle');
+            const reflectedAngle = document.getElementById('reflectedAngle');
+            const refractedAngle = document.getElementById('refractedAngle');
+            const incidentRay = document.getElementById('incidentRay');
+            const reflectedRay = document.getElementById('reflectedRay');
+            
+            // Обновить углы
+            incidentAngle.textContent = angle + '°';
+            reflectedAngle.textContent = angle + '°';
+            
+            // Правильный расчет углов от нормали
+            // При 0° луч идет вертикально вдоль нормали
+            // При 90° луч идет горизонтально (скользящее падение)
+            const radians = angle * Math.PI / 180;
+            
+            // Падающий луч (приходит из стекла к границе)
+            // При 0° - вертикально сверху, при 90° - горизонтально слева
+            const x1 = 250 - 100 * Math.sin(radians);
+            const y1 = 150 - 100 * Math.cos(radians);
+            
+            // Отраженный луч (симметрично относительно нормали)
+            // При 0° - вертикально вверх, при 90° - горизонтально вправо
+            const x2 = 250 + 100 * Math.sin(radians);
+            const y2 = 150 - 100 * Math.cos(radians);
+            
+            incidentRay.setAttribute('x1', x1);
+            incidentRay.setAttribute('y1', y1);
+            incidentRay.setAttribute('x2', '250');
+            incidentRay.setAttribute('y2', '150');
+            
+            reflectedRay.setAttribute('x1', '250');
+            reflectedRay.setAttribute('y1', '150');
+            reflectedRay.setAttribute('x2', x2);
+            reflectedRay.setAttribute('y2', y2);
+            
+            if (angle > criticalAngle) {
+                // Полное внутреннее отражение - преломленный луч исчезает
+                refractedRay.style.display = 'none';
+                refractedLabel.style.display = 'none';
+                refractedAngle.style.display = 'none';
+            } else {
+                refractedRay.style.display = 'block';
+                refractedLabel.style.display = 'block';
+                refractedAngle.style.display = 'block';
+                
+                // Расчет угла преломления по закону Снелла: n1*sin(θ1) = n2*sin(θ2)
+                const n1 = 1.5, n2 = 1.0; // стекло -> воздух
+                const sinRefracted = (n1 / n2) * Math.sin(radians);
+                
+                if (sinRefracted <= 1) {
+                    const refractedAngleRad = Math.asin(sinRefracted);
+                    const refractedAngleDeg = refractedAngleRad * 180 / Math.PI;
+                    refractedAngle.textContent = refractedAngleDeg.toFixed(1) + '°';
+                    
+                    // Преломленный луч уходит в воздух (вниз от границы)
+                    // При 0° - вертикально вниз, при больших углах - под углом
+                    const x3 = 250 + 100 * Math.sin(refractedAngleRad);
+                    const y3 = 150 + 100 * Math.cos(refractedAngleRad);
+                    
+                    refractedRay.setAttribute('x1', '250');
+                    refractedRay.setAttribute('y1', '150');
+                    refractedRay.setAttribute('x2', x3);
+                    refractedRay.setAttribute('y2', y3);
+                }
+            }
+        }
+
+        // Улучшенный тест с анализом ошибок
+        const correctAnswers = ['c', 'b', 'd', 'b', 'b'];
+        const explanations = [
+            'Полное внутреннее отражение возникает только при переходе из более плотной среды в менее плотную и при угле падения больше критического.',
+            'Критический угол рассчитывается по формуле sin θ_кр = n₂/n₁ = 1.0/1.5 ≈ 0.667, откуда θ_кр ≈ 41.8°',
+            'Полное внутреннее отражение применяется во всех перечисленных случаях: оптоволокно, призмы и алмазы.',
+            'При полном внутреннем отражении преломленный луч исчезает - вся энергия света отражается обратно.',
+            'Формула для критического угла: sin θ_кр = n₂/n₁, где n₂ < n₁'
+        ];
+        
+        function checkAnswers() {
+            if (testCompleted) return;
+            
+            let score = 0;
+            const totalQuestions = correctAnswers.length;
+            let errors = [];
+            
+            // Заблокировать все радиокнопки
+            const allInputs = document.querySelectorAll('#test input[type="radio"]');
+            allInputs.forEach(input => input.disabled = true);
+            
+            for (let i = 1; i <= totalQuestions; i++) {
+                const selectedAnswer = document.querySelector(`input[name="q${i}"]:checked`);
+                const options = document.querySelectorAll(`input[name="q${i}"]`);
+                
+                options.forEach(option => {
+                    const label = option.parentElement;
+                    label.classList.remove('correct', 'incorrect', 'selected');
+                    
+                    if (option.value === correctAnswers[i-1]) {
+                        label.classList.add('correct');
+                    } else if (option.checked) {
+                        label.classList.add('incorrect');
+                        errors.push({
+                            question: i,
+                            selected: option.value,
+                            correct: correctAnswers[i-1],
+                            explanation: explanations[i-1]
+                        });
+                    }
+                });
+                
+                if (selectedAnswer && selectedAnswer.value === correctAnswers[i-1]) {
+                    score++;
+                }
+            }
+            
+            const percentage = (score / totalQuestions) * 100;
+            document.getElementById('testProgress').style.width = percentage + '%';
+            
+            let resultMessage = '';
+            if (percentage >= 80) {
+                resultMessage = currentLanguage === 'ru' ? 
+                    `🎉 Отлично, ${studentName}! Вы правильно ответили на ${score} из ${totalQuestions} вопросов (${percentage}%). Вы хорошо понимаете тему!` :
+                    `🎉 Керемет, ${studentName}! Сіз ${totalQuestions} сұрақтың ${score}-ына дұрыс жауап бердіңіз (${percentage}%). Сіз тақырыпты жақсы түсінесіз!`;
+            } else if (percentage >= 60) {
+                resultMessage = currentLanguage === 'ru' ? 
+                    `👍 Хорошо, ${studentName}! Вы правильно ответили на ${score} из ${totalQuestions} вопросов (${percentage}%). Рекомендуем повторить материал.` :
+                    `👍 Жақсы, ${studentName}! Сіз ${totalQuestions} сұрақтың ${score}-ына дұрыс жауап бердіңіз (${percentage}%). Материалды қайталауды ұсынамыз.`;
+            } else {
+                resultMessage = currentLanguage === 'ru' ? 
+                    `📚 ${studentName}, вы правильно ответили на ${score} из ${totalQuestions} вопросов (${percentage}%). Стоит внимательнее изучить теоретическую часть.` :
+                    `📚 ${studentName}, сіз ${totalQuestions} сұрақтың ${score}-ына дұрыс жауап бердіңіз (${percentage}%). Теориялық бөлімді мұқият оқып шығу керек.`;
+            }
+            
+            document.getElementById('testResults').innerHTML = `<div style="padding: 15px; background: #e8f5e8; border-radius: 8px; margin-top: 15px;">${resultMessage}</div>`;
+            
+            // Показать анализ ошибок
+            if (errors.length > 0) {
+                const errorTitle = currentLanguage === 'ru' ? '📋 Анализ ваших ошибок:' : '📋 Сіздің қателеріңіздің талдауы:';
+                const questionText = currentLanguage === 'ru' ? 'Вопрос' : 'Сұрақ';
+                
+                let errorAnalysis = `<div style="padding: 15px; background: #fff3e0; border-radius: 8px; margin-top: 15px;"><h4>${errorTitle}</h4>`;
+                errors.forEach(error => {
+                    errorAnalysis += `<div style="margin: 10px 0; padding: 10px; background: white; border-radius: 6px; border-left: 4px solid #ff9800;">
+                        <strong>${questionText} ${error.question}:</strong> ${error.explanation}
+                    </div>`;
+                });
+                errorAnalysis += '</div>';
+                document.getElementById('errorAnalysis').innerHTML = errorAnalysis;
+            }
+            
+            const completedText = currentLanguage === 'ru' ? 'Тест завершен' : 'Тест аяқталды';
+            document.getElementById('checkBtn').textContent = completedText;
+            document.getElementById('checkBtn').disabled = true;
+            testCompleted = true;
+        }
+
+        // Интерактивные задачи
+        const correctTaskAnswers = ['yes', '24.4', '48.6', '24.4'];
+        const taskTolerances = [null, 1.0, 1.0, 1.0]; // допустимая погрешность для числовых ответов
+        
+        // Активация кнопок при вводе ответов
+        function setupTaskInputs() {
+            for (let i = 1; i <= 4; i++) {
+                const input = document.getElementById(`answer${i}`);
+                const button = document.getElementById(`showBtn${i}`);
+                
+                if (input && button) {
+                    input.addEventListener('input', function() {
+                        button.disabled = !this.value.trim();
+                    });
+                    
+                    input.addEventListener('change', function() {
+                        button.disabled = !this.value.trim();
+                    });
+                }
+            }
+        }
+
+        function checkAndShowSolution(taskNumber) {
+            const answer = document.getElementById(`answer${taskNumber}`).value.trim();
+            const solution = document.getElementById(`solution${taskNumber}`);
+            const result = document.getElementById(`result${taskNumber}`);
+            const button = document.getElementById(`showBtn${taskNumber}`);
+            
+            if (!answer) return;
+            
+            let isCorrect = false;
+            const correctAnswer = correctTaskAnswers[taskNumber - 1];
+            
+            if (taskNumber === 1) {
+                // Текстовый ответ
+                isCorrect = answer.toLowerCase() === correctAnswer;
+            } else {
+                // Числовой ответ с допуском
+                const numAnswer = parseFloat(answer);
+                const numCorrect = parseFloat(correctAnswer);
+                const tolerance = taskTolerances[taskNumber - 1];
+                isCorrect = Math.abs(numAnswer - numCorrect) <= tolerance;
+            }
+            
+            solution.style.display = 'block';
+            
+            if (isCorrect) {
+                const correctText = currentLanguage === 'ru' ? 
+                    `<strong style="color: #4caf50;">✅ Правильно, ${studentName}!</strong> Отличная работа!` :
+                    `<strong style="color: #4caf50;">✅ Дұрыс, ${studentName}!</strong> Керемет жұмыс!`;
+                result.innerHTML = correctText;
+                result.style.background = '#e8f5e8';
+            } else {
+                const incorrectText = currentLanguage === 'ru' ? 
+                    `<strong style="color: #f44336;">❌ Неправильно.</strong> Ваш ответ: ${answer}. Изучите решение выше.` :
+                    `<strong style="color: #f44336;">❌ Дұрыс емес.</strong> Сіздің жауабыңыз: ${answer}. Жоғарыдағы шешімді оқып шығыңыз.`;
+                result.innerHTML = incorrectText;
+                result.style.background = '#ffebee';
+            }
+            
+            const solutionShownText = currentLanguage === 'ru' ? 'Решение показано' : 'Шешімі көрсетілді';
+            button.textContent = solutionShownText;
+            button.disabled = true;
+            document.getElementById(`answer${taskNumber}`).disabled = true;
+        }
+
+        // Улучшенная рефлексия
+        function setupReflectionSliders() {
+            const beforeSlider = document.getElementById('beforeLevel');
+            const afterSlider = document.getElementById('afterLevel');
+            const progressValue = document.getElementById('progressValue');
+            
+            function updateProgress() {
+                const before = parseInt(beforeSlider.value);
+                const after = parseInt(afterSlider.value);
+                const progress = after - before;
+                
+                progressValue.textContent = progress > 0 ? `+${progress} уровня` : `${progress} уровня`;
+                
+                const indicator = document.getElementById('progressIndicator');
+                if (progress > 0) {
+                    indicator.style.background = '#e8f5e8';
+                    progressValue.textContent += ' 📈';
+                } else if (progress < 0) {
+                    indicator.style.background = '#ffebee';
+                    progressValue.textContent += ' 📉';
+                } else {
+                    indicator.style.background = '#f5f5f5';
+                    progressValue.textContent += ' ➡️';
+                }
+            }
+            
+            if (beforeSlider && afterSlider) {
+                beforeSlider.addEventListener('input', updateProgress);
+                afterSlider.addEventListener('input', updateProgress);
+            }
+        }
+
+        function saveReflection() {
+            const goals = document.querySelectorAll('select[name^="goal"]');
+            const strategies = document.querySelectorAll('input[name="strategies"]:checked');
+            const future = document.querySelectorAll('input[name="future"]:checked');
+            const textareas = document.querySelectorAll('#reflection textarea');
+            const beforeLevel = document.getElementById('beforeLevel').value;
+            const afterLevel = document.getElementById('afterLevel').value;
+            
+            let hasContent = false;
+            
+            // Проверяем заполненность
+            goals.forEach(select => {
+                if (select.value) hasContent = true;
+            });
+            
+            if (strategies.length > 0 || future.length > 0) hasContent = true;
+            
+            textareas.forEach(textarea => {
+                if (textarea.value.trim()) hasContent = true;
+            });
+            
+            if (hasContent) {
+                // Сохраняем данные рефлексии
+                saveStudentReflection({
+                    goals: Array.from(goals).map(g => g.value),
+                    strategies: Array.from(strategies).map(s => s.value),
+                    future: Array.from(future).map(f => f.value),
+                    insights: textareas[0]?.value || '',
+                    connections: textareas[1]?.value || '',
+                    beforeLevel: parseInt(beforeLevel),
+                    afterLevel: parseInt(afterLevel),
+                    progress: parseInt(afterLevel) - parseInt(beforeLevel)
+                });
+                
+                const progress = afterLevel - beforeLevel;
+                let message = currentLanguage === 'ru' ? 
+                    `✅ Спасибо за рефлексию, ${studentName}! ` :
+                    `✅ Рефлексия үшін рахмет, ${studentName}! `;
+                
+                if (progress > 0) {
+                    message += currentLanguage === 'ru' ? 
+                        `Отлично, что вы чувствуете прогресс на ${progress} уровня! ` :
+                        `${progress} деңгейге прогресс сезінуіңіз керемет! `;
+                }
+                
+                message += currentLanguage === 'ru' ? 
+                    'Ваши размышления помогут улучшить курс. Рефлексия - важная часть обучения! 🎓' :
+                    'Сіздің ойларыңыз курсты жақсартуға көмектеседі. Рефлексия - оқудың маңызды бөлігі! 🎓';
+                
+                document.getElementById('reflectionResult').innerHTML = 
+                    `<div style="padding: 20px; background: #e8f5e8; border-radius: 8px; border-left: 4px solid #4caf50;">
+                        ${message}
+                    </div>`;
+            } else {
+                const warningText = currentLanguage === 'ru' ? 
+                    '⚠️ Пожалуйста, заполните хотя бы одно поле для завершения рефлексии.' :
+                    '⚠️ Рефлексияны аяқтау үшін кемінде бір өрісті толтырыңыз.';
+                    
+                document.getElementById('reflectionResult').innerHTML = 
+                    `<div style="padding: 15px; background: #ffebee; border-radius: 8px;">
+                        ${warningText}
+                    </div>`;
+            }
+        }
+
+        // Функции для учителя
+        function checkTeacherPassword() {
+            const password = document.getElementById('teacherPassword').value;
+            const errorDiv = document.getElementById('passwordError');
+            
+            if (password === TEACHER_PASSWORD) {
+                document.getElementById('teacherLogin').style.display = 'none';
+                document.getElementById('teacherDashboard').style.display = 'block';
+                loadStudentData();
+            } else {
+                const errorText = currentLanguage === 'ru' ? 
+                    '❌ Неверный пароль. Попробуйте еще раз.' :
+                    '❌ Қате құпия сөз. Қайта көріңіз.';
+                errorDiv.innerHTML = `<div style="color: #f44336; background: #ffebee; padding: 10px; border-radius: 6px;">${errorText}</div>`;
+                setTimeout(() => errorDiv.innerHTML = '', 3000);
+            }
+        }
+
+        function saveStudentData(data) {
+            let students = JSON.parse(localStorage.getItem('studentsData') || '[]');
+            const existingIndex = students.findIndex(s => s.name === studentName);
+            
+            const studentRecord = {
+                name: studentName,
+                timestamp: new Date().toISOString(),
+                language: currentLanguage,
+                ...data
+            };
+            
+            if (existingIndex >= 0) {
+                students[existingIndex] = { ...students[existingIndex], ...studentRecord };
+            } else {
+                students.push(studentRecord);
+            }
+            
+            localStorage.setItem('studentsData', JSON.stringify(students));
+        }
+
+        function saveStudentTest(score, totalQuestions, errors) {
+            saveStudentData({
+                testCompleted: true,
+                testScore: score,
+                testTotal: totalQuestions,
+                testPercentage: Math.round((score / totalQuestions) * 100),
+                testErrors: errors,
+                testDate: new Date().toLocaleString()
+            });
+        }
+
+        function saveStudentTask(taskNumber, answer, isCorrect) {
+            let tasks = JSON.parse(localStorage.getItem(`${studentName}_tasks`) || '{}');
+            tasks[`task${taskNumber}`] = {
+                answer: answer,
+                correct: isCorrect,
+                timestamp: new Date().toISOString()
+            };
+            localStorage.setItem(`${studentName}_tasks`, JSON.stringify(tasks));
+            
+            saveStudentData({ tasks: tasks });
+        }
+
+        function saveStudentReflection(reflectionData) {
+            saveStudentData({
+                reflection: reflectionData,
+                reflectionCompleted: true,
+                reflectionDate: new Date().toLocaleString()
+            });
+        }
+
+        function loadStudentData() {
+            const students = JSON.parse(localStorage.getItem('studentsData') || '[]');
+            studentData = students;
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            const totalStudents = studentData.length;
+            const completedTests = studentData.filter(s => s.testCompleted).length;
+            const reflectionCount = studentData.filter(s => s.reflectionCompleted).length;
+            
+            // Подсчет статистики по задачам
+            let completedTasks = 0;
+            studentData.forEach(student => {
+                if (student.tasks) {
+                    const taskCount = Object.keys(student.tasks).length;
+                    if (taskCount > 0) {
+                        completedTasks++;
+                    }
+                }
+            });
+            
+            let totalScore = 0;
+            let testCount = 0;
+            studentData.forEach(student => {
+                if (student.testPercentage !== undefined) {
+                    totalScore += student.testPercentage;
+                    testCount++;
+                }
+            });
+            const averageScore = testCount > 0 ? Math.round(totalScore / testCount) : 0;
+            
+            document.getElementById('totalStudents').textContent = totalStudents;
+            document.getElementById('completedTests').textContent = completedTests;
+            document.getElementById('completedTasks').textContent = completedTasks;
+            document.getElementById('averageScore').textContent = averageScore + '%';
+            document.getElementById('reflectionCount').textContent = reflectionCount;
+            
+            displayStudentResults();
+        }
+
+        function displayStudentResults() {
+            const container = document.getElementById('studentsResults');
+            
+            if (studentData.length === 0) {
+                const noDataText = currentLanguage === 'ru' ? 
+                    'Пока нет данных учеников. Когда ученики пройдут курс, их результаты появятся здесь.' :
+                    'Әзірше оқушылардың деректері жоқ. Оқушылар курсты өткеннен кейін олардың нәтижелері осында пайда болады.';
+                container.innerHTML = `<div style="text-align: center; color: #666; padding: 40px;">${noDataText}</div>`;
+                return;
+            }
+            
+            let html = '';
+            studentData.forEach((student, index) => {
+                const testStatus = student.testCompleted ? 
+                    (currentLanguage === 'ru' ? `✅ ${student.testPercentage}% (${student.testScore}/${student.testTotal})` : `✅ ${student.testPercentage}% (${student.testScore}/${student.testTotal})`) :
+                    (currentLanguage === 'ru' ? '❌ Не пройден' : '❌ Өтпеген');
+                
+                const reflectionStatus = student.reflectionCompleted ? 
+                    (currentLanguage === 'ru' ? '✅ Завершена' : '✅ Аяқталған') :
+                    (currentLanguage === 'ru' ? '❌ Не завершена' : '❌ Аяқталмаған');
+                
+                // Анализ результатов задач
+                let tasksStatus = currentLanguage === 'ru' ? '❌ Не решены' : '❌ Шешілмеген';
+                let tasksDetails = '';
+                let correctTasks = 0;
+                let totalTasks = 0;
+                
+                if (student.tasks) {
+                    const taskResults = [];
+                    for (let i = 1; i <= 4; i++) {
+                        const task = student.tasks[`task${i}`];
+                        if (task) {
+                            totalTasks++;
+                            if (task.correct) {
+                                correctTasks++;
+                                taskResults.push(`<span style="color: #4caf50;">✅ ${currentLanguage === 'ru' ? 'Задача' : 'Есеп'} ${i}</span>`);
+                            } else {
+                                taskResults.push(`<span style="color: #f44336;">❌ ${currentLanguage === 'ru' ? 'Задача' : 'Есеп'} ${i}</span>`);
+                            }
+                        } else {
+                            taskResults.push(`<span style="color: #999;">⏸️ ${currentLanguage === 'ru' ? 'Задача' : 'Есеп'} ${i}</span>`);
+                        }
+                    }
+                    
+                    if (totalTasks > 0) {
+                        const tasksPercentage = Math.round((correctTasks / totalTasks) * 100);
+                        tasksStatus = `${correctTasks}/${totalTasks} (${tasksPercentage}%)`;
+                        tasksDetails = `
+                            <div style="background: #f0f8ff; padding: 15px; border-radius: 8px; margin-top: 10px;">
+                                <h5 style="margin: 0 0 10px 0; color: #1976d2;">${currentLanguage === 'ru' ? '🧮 Результаты задач:' : '🧮 Есептер нәтижелері:'}</h5>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px;">
+                                    ${taskResults.join('')}
+                                </div>
+                                <div style="margin-top: 10px; padding: 8px; background: white; border-radius: 6px; text-align: center;">
+                                    <strong>${currentLanguage === 'ru' ? 'Итого:' : 'Барлығы:'}</strong> ${correctTasks}/${totalTasks} ${currentLanguage === 'ru' ? 'правильно' : 'дұрыс'} (${tasksPercentage}%)
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+                
+                let gradeColor = '#666';
+                let gradeText = currentLanguage === 'ru' ? 'Не оценено' : 'Бағаланбаған';
+                
+                if (student.testPercentage !== undefined) {
+                    if (student.testPercentage >= 80) {
+                        gradeColor = '#4caf50';
+                        gradeText = currentLanguage === 'ru' ? 'Отлично' : 'Өте жақсы';
+                    } else if (student.testPercentage >= 60) {
+                        gradeColor = '#ff9800';
+                        gradeText = currentLanguage === 'ru' ? 'Хорошо' : 'Жақсы';
+                    } else {
+                        gradeColor = '#f44336';
+                        gradeText = currentLanguage === 'ru' ? 'Нужно повторить' : 'Қайталау керек';
+                    }
+                }
+                
+                html += `
+                    <div class="student-card" data-score="${student.testPercentage || 0}" data-name="${student.name.toLowerCase()}" style="background: #f8f9fa; border-radius: 12px; padding: 20px; margin-bottom: 15px; border-left: 4px solid ${gradeColor};">
+                        <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 15px;">
+                            <h4 style="margin: 0; color: #333; font-size: 1.2rem;">👤 ${student.name}</h4>
+                            <div style="background: ${gradeColor}; color: white; padding: 5px 15px; border-radius: 20px; font-size: 0.9rem; font-weight: bold;">
+                                ${gradeText}
+                            </div>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px;">
+                            <div>
+                                <strong>${currentLanguage === 'ru' ? 'Тест:' : 'Тест:'}</strong> ${testStatus}
+                            </div>
+                            <div>
+                                <strong>${currentLanguage === 'ru' ? 'Задачи:' : 'Есептер:'}</strong> ${tasksStatus}
+                            </div>
+                            <div>
+                                <strong>${currentLanguage === 'ru' ? 'Рефлексия:' : 'Рефлексия:'}</strong> ${reflectionStatus}
+                            </div>
+                            <div>
+                                <strong>${currentLanguage === 'ru' ? 'Язык:' : 'Тіл:'}</strong> ${student.language === 'ru' ? '🇷🇺 Русский' : '🇰🇿 Қазақша'}
+                            </div>
+                            <div>
+                                <strong>${currentLanguage === 'ru' ? 'Дата:' : 'Күні:'}</strong> ${new Date(student.timestamp).toLocaleDateString()}
+                            </div>
+                        </div>
+                        
+                        ${tasksDetails}
+                        
+                        ${student.reflection ? `
+                            <div style="background: white; padding: 15px; border-radius: 8px; margin-top: 10px;">
+                                <h5 style="margin: 0 0 10px 0; color: #7b1fa2;">${currentLanguage === 'ru' ? '💭 Рефлексия:' : '💭 Рефлексия:'}</h5>
+                                ${student.reflection.progress !== undefined ? `<p><strong>${currentLanguage === 'ru' ? 'Прогресс:' : 'Прогресс:'}</strong> ${student.reflection.progress > 0 ? '+' : ''}${student.reflection.progress} ${currentLanguage === 'ru' ? 'уровня' : 'деңгей'} (${student.reflection.beforeLevel} → ${student.reflection.afterLevel})</p>` : ''}
+                                ${student.reflection.insights ? `<p><strong>${currentLanguage === 'ru' ? 'Инсайты:' : 'Түсініктер:'}</strong> ${student.reflection.insights}</p>` : ''}
+                            </div>
+                        ` : ''}
+                        
+                        ${student.testErrors && student.testErrors.length > 0 ? `
+                            <div style="background: #fff3e0; padding: 15px; border-radius: 8px; margin-top: 10px;">
+                                <h5 style="margin: 0 0 10px 0; color: #f57c00;">${currentLanguage === 'ru' ? '❌ Ошибки в тесте:' : '❌ Тесттегі қателер:'}</h5>
+                                <ul style="margin: 0; padding-left: 20px;">
+                                    ${student.testErrors.map(error => `<li>${currentLanguage === 'ru' ? 'Вопрос' : 'Сұрақ'} ${error.question}</li>`).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function filterResults() {
+            const scoreFilter = document.getElementById('scoreFilter').value;
+            const nameFilter = document.getElementById('nameFilter').value.toLowerCase();
+            const cards = document.querySelectorAll('.student-card');
+            
+            cards.forEach(card => {
+                const score = parseInt(card.dataset.score);
+                const name = card.dataset.name;
+                
+                let showScore = true;
+                let showName = true;
+                
+                // Фильтр по баллам
+                if (scoreFilter === 'excellent' && score < 80) showScore = false;
+                if (scoreFilter === 'good' && (score < 60 || score >= 80)) showScore = false;
+                if (scoreFilter === 'poor' && score >= 60) showScore = false;
+                
+                // Фильтр по имени
+                if (nameFilter && !name.includes(nameFilter)) showName = false;
+                
+                card.style.display = (showScore && showName) ? 'block' : 'none';
+            });
+        }
+
+        function exportData() {
+            if (studentData.length === 0) {
+                const noDataText = currentLanguage === 'ru' ? 
+                    'Нет данных для экспорта' : 'Экспорттауға деректер жоқ';
+                // Inline уведомление вместо alert
+                const notification = document.createElement('div');
+                notification.style.cssText = 'position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #ff9800; color: white; padding: 15px 25px; border-radius: 8px; z-index: 10000; box-shadow: 0 4px 20px rgba(0,0,0,0.3);';
+                notification.textContent = noDataText;
+                document.body.appendChild(notification);
+                setTimeout(() => notification.remove(), 3000);
+                return;
+            }
+            
+            // Создаем CSV
+            let csv = 'Name,Test Score,Test Percentage,Test Completed,Tasks Completed,Tasks Correct,Tasks Percentage,Reflection Completed,Language,Date,Progress\n';
+            
+            studentData.forEach(student => {
+                // Подсчет результатов задач
+                let tasksCompleted = 0;
+                let tasksCorrect = 0;
+                let tasksPercentage = 'N/A';
+                
+                if (student.tasks) {
+                    const taskKeys = Object.keys(student.tasks);
+                    tasksCompleted = taskKeys.length;
+                    tasksCorrect = taskKeys.filter(key => student.tasks[key].correct).length;
+                    if (tasksCompleted > 0) {
+                        tasksPercentage = Math.round((tasksCorrect / tasksCompleted) * 100) + '%';
+                    }
+                }
+                
+                csv += `"${student.name}",`;
+                csv += `"${student.testScore || 'N/A'}/${student.testTotal || 'N/A'}",`;
+                csv += `"${student.testPercentage || 'N/A'}%",`;
+                csv += `"${student.testCompleted ? 'Yes' : 'No'}",`;
+                csv += `"${tasksCompleted}/4",`;
+                csv += `"${tasksCorrect}/${tasksCompleted || 4}",`;
+                csv += `"${tasksPercentage}",`;
+                csv += `"${student.reflectionCompleted ? 'Yes' : 'No'}",`;
+                csv += `"${student.language === 'ru' ? 'Russian' : 'Kazakh'}",`;
+                csv += `"${new Date(student.timestamp).toLocaleString()}",`;
+                csv += `"${student.reflection?.progress || 'N/A'}"\n`;
+            });
+            
+            // Скачиваем файл
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `physics_course_results_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        function clearData() {
+            const confirmText = currentLanguage === 'ru' ? 
+                'Вы уверены, что хотите удалить все данные учеников? Это действие нельзя отменить.' :
+                'Барлық оқушылардың деректерін жойғыңыз келетініне сенімдісіз бе? Бұл әрекетті болдырмауға болмайды.';
+            
+            // Создаем custom confirmation modal
+            const modal = document.createElement('div');
+            modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 10000;';
+            
+            const modalContent = document.createElement('div');
+            modalContent.style.cssText = 'background: white; padding: 30px; border-radius: 15px; max-width: 400px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3);';
+            
+            modalContent.innerHTML = `
+                <h3 style="color: #f44336; margin-bottom: 15px;">⚠️ ${currentLanguage === 'ru' ? 'Подтверждение' : 'Растау'}</h3>
+                <p style="margin-bottom: 25px;">${confirmText}</p>
+                <button onclick="confirmClearData()" style="background: #f44336; color: white; border: none; padding: 10px 20px; border-radius: 6px; margin: 0 10px; cursor: pointer;">${currentLanguage === 'ru' ? 'Удалить' : 'Жою'}</button>
+                <button onclick="cancelClearData()" style="background: #666; color: white; border: none; padding: 10px 20px; border-radius: 6px; margin: 0 10px; cursor: pointer;">${currentLanguage === 'ru' ? 'Отмена' : 'Болдырмау'}</button>
+            `;
+            
+            modal.appendChild(modalContent);
+            document.body.appendChild(modal);
+            window.currentModal = modal;
+        }
+
+        function confirmClearData() {
+            localStorage.removeItem('studentsData');
+            // Очищаем также индивидуальные данные задач
+            Object.keys(localStorage).forEach(key => {
+                if (key.includes('_tasks')) {
+                    localStorage.removeItem(key);
+                }
+            });
+            
+            studentData = [];
+            updateDashboard();
+            document.body.removeChild(window.currentModal);
+            
+            const successText = currentLanguage === 'ru' ? 
+                'Все данные успешно удалены' : 'Барлық деректер сәтті жойылды';
+            const notification = document.createElement('div');
+            notification.style.cssText = 'position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #4caf50; color: white; padding: 15px 25px; border-radius: 8px; z-index: 10000; box-shadow: 0 4px 20px rgba(0,0,0,0.3);';
+            notification.textContent = successText;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        function cancelClearData() {
+            document.body.removeChild(window.currentModal);
+        }
+
+        function refreshData() {
+            loadStudentData();
+            const refreshText = currentLanguage === 'ru' ? 
+                'Данные обновлены' : 'Деректер жаңартылды';
+            const notification = document.createElement('div');
+            notification.style.cssText = 'position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #2196f3; color: white; padding: 15px 25px; border-radius: 8px; z-index: 10000; box-shadow: 0 4px 20px rgba(0,0,0,0.3);';
+            notification.textContent = refreshText;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 2000);
+        }
+
+        // Обновляем функцию checkAnswers для сохранения данных
+        const originalCheckAnswers = checkAnswers;
+        checkAnswers = function() {
+            if (testCompleted) return;
+            
+            let score = 0;
+            const totalQuestions = correctAnswers.length;
+            let errors = [];
+            
+            // Заблокировать все радиокнопки
+            const allInputs = document.querySelectorAll('#test input[type="radio"]');
+            allInputs.forEach(input => input.disabled = true);
+            
+            for (let i = 1; i <= totalQuestions; i++) {
+                const selectedAnswer = document.querySelector(`input[name="q${i}"]:checked`);
+                const options = document.querySelectorAll(`input[name="q${i}"]`);
+                
+                options.forEach(option => {
+                    const label = option.parentElement;
+                    label.classList.remove('correct', 'incorrect', 'selected');
+                    
+                    if (option.value === correctAnswers[i-1]) {
+                        label.classList.add('correct');
+                    } else if (option.checked) {
+                        label.classList.add('incorrect');
+                        errors.push({
+                            question: i,
+                            selected: option.value,
+                            correct: correctAnswers[i-1],
+                            explanation: explanations[i-1]
+                        });
+                    }
+                });
+                
+                if (selectedAnswer && selectedAnswer.value === correctAnswers[i-1]) {
+                    score++;
+                }
+            }
+            
+            // Сохраняем результаты теста
+            saveStudentTest(score, totalQuestions, errors);
+            
+            const percentage = (score / totalQuestions) * 100;
+            document.getElementById('testProgress').style.width = percentage + '%';
+            
+            let resultMessage = '';
+            if (percentage >= 80) {
+                resultMessage = currentLanguage === 'ru' ? 
+                    `🎉 Отлично, ${studentName}! Вы правильно ответили на ${score} из ${totalQuestions} вопросов (${percentage}%). Вы хорошо понимаете тему!` :
+                    `🎉 Керемет, ${studentName}! Сіз ${totalQuestions} сұрақтың ${score}-ына дұрыс жауап бердіңіз (${percentage}%). Сіз тақырыпты жақсы түсінесіз!`;
+            } else if (percentage >= 60) {
+                resultMessage = currentLanguage === 'ru' ? 
+                    `👍 Хорошо, ${studentName}! Вы правильно ответили на ${score} из ${totalQuestions} вопросов (${percentage}%). Рекомендуем повторить материал.` :
+                    `👍 Жақсы, ${studentName}! Сіз ${totalQuestions} сұрақтың ${score}-ына дұрыс жауап бердіңіз (${percentage}%). Материалды қайталауды ұсынамыз.`;
+            } else {
+                resultMessage = currentLanguage === 'ru' ? 
+                    `📚 ${studentName}, вы правильно ответили на ${score} из ${totalQuestions} вопросов (${percentage}%). Стоит внимательнее изучить теоретическую часть.` :
+                    `📚 ${studentName}, сіз ${totalQuestions} сұрақтың ${score}-ына дұрыс жауап бердіңіз (${percentage}%). Теориялық бөлімді мұқият оқып шығу керек.`;
+            }
+            
+            document.getElementById('testResults').innerHTML = `<div style="padding: 15px; background: #e8f5e8; border-radius: 8px; margin-top: 15px;">${resultMessage}</div>`;
+            
+            // Показать анализ ошибок
+            if (errors.length > 0) {
+                const errorTitle = currentLanguage === 'ru' ? '📋 Анализ ваших ошибок:' : '📋 Сіздің қателеріңіздің талдауы:';
+                const questionText = currentLanguage === 'ru' ? 'Вопрос' : 'Сұрақ';
+                
+                let errorAnalysis = `<div style="padding: 15px; background: #fff3e0; border-radius: 8px; margin-top: 15px;"><h4>${errorTitle}</h4>`;
+                errors.forEach(error => {
+                    errorAnalysis += `<div style="margin: 10px 0; padding: 10px; background: white; border-radius: 6px; border-left: 4px solid #ff9800;">
+                        <strong>${questionText} ${error.question}:</strong> ${error.explanation}
+                    </div>`;
+                });
+                errorAnalysis += '</div>';
+                document.getElementById('errorAnalysis').innerHTML = errorAnalysis;
+            }
+            
+            const completedText = currentLanguage === 'ru' ? 'Тест завершен' : 'Тест аяқталды';
+            document.getElementById('checkBtn').textContent = completedText;
+            document.getElementById('checkBtn').disabled = true;
+            testCompleted = true;
+        };
+
+        // Обновляем функцию checkAndShowSolution для сохранения данных
+        const originalCheckAndShowSolution = checkAndShowSolution;
+        checkAndShowSolution = function(taskNumber) {
+            const answer = document.getElementById(`answer${taskNumber}`).value.trim();
+            const solution = document.getElementById(`solution${taskNumber}`);
+            const result = document.getElementById(`result${taskNumber}`);
+            const button = document.getElementById(`showBtn${taskNumber}`);
+            
+            if (!answer) return;
+            
+            let isCorrect = false;
+            const correctAnswer = correctTaskAnswers[taskNumber - 1];
+            
+            if (taskNumber === 1) {
+                // Текстовый ответ
+                isCorrect = answer.toLowerCase() === correctAnswer;
+            } else {
+                // Числовой ответ с допуском
+                const numAnswer = parseFloat(answer);
+                const numCorrect = parseFloat(correctAnswer);
+                const tolerance = taskTolerances[taskNumber - 1];
+                isCorrect = Math.abs(numAnswer - numCorrect) <= tolerance;
+            }
+            
+            // Сохраняем результат задачи
+            saveStudentTask(taskNumber, answer, isCorrect);
+            
+            solution.style.display = 'block';
+            
+            if (isCorrect) {
+                const correctText = currentLanguage === 'ru' ? 
+                    `<strong style="color: #4caf50;">✅ Правильно, ${studentName}!</strong> Отличная работа!` :
+                    `<strong style="color: #4caf50;">✅ Дұрыс, ${studentName}!</strong> Керемет жұмыс!`;
+                result.innerHTML = correctText;
+                result.style.background = '#e8f5e8';
+            } else {
+                const incorrectText = currentLanguage === 'ru' ? 
+                    `<strong style="color: #f44336;">❌ Неправильно.</strong> Ваш ответ: ${answer}. Изучите решение выше.` :
+                    `<strong style="color: #f44336;">❌ Дұрыс емес.</strong> Сіздің жауабыңыз: ${answer}. Жоғарыдағы шешімді оқып шығыңыз.`;
+                result.innerHTML = incorrectText;
+                result.style.background = '#ffebee';
+            }
+            
+            const solutionShownText = currentLanguage === 'ru' ? 'Решение показано' : 'Шешімі көрсетілді';
+            button.textContent = solutionShownText;
+            button.disabled = true;
+            document.getElementById(`answer${taskNumber}`).disabled = true;
+        };
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            generateQRCode();
+            initDemo();
+            setupTaskInputs();
+            setupReflectionSliders();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98f728410352ecef',t:'MTc2MDYxMzUyNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
